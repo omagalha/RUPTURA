@@ -1,0 +1,11 @@
+# Decisões da vertical slice
+- Nomes de contratos, preços de materiais e lore incidental foram criados para este protótipo, sem resolver o desaparecimento de Dante.
+- Aluguel vencido de R$ 260; tolerância de 3 dias (ainda 2 no início). Sem despejo nesta versão: atraso permanece e é informado.
+- Contratos rank F: 2 ervas (R$ 95), 2 goblins (R$ 150), 1 cristal (R$ 125). Recompensa somente ao chegar vivo; saque é vendido separadamente.
+- Espada velha custa 1 de durabilidade por golpe que acerta; abaixo de 9 perde potência, com 0 não ataca. Golpe: 16 stamina; esquiva: 25; regeneração após 0,5 s.
+- Goblin comum 40 HP, 13 dano; Guerreiro 210 HP e 48 dano, escudo azul, localização e antecipação legível. O Guerreiro é evitável e tem limite de perseguição.
+- Conserto recupera até 20 pontos a R$ 2/ponto. Poção R$ 120 por até 50 HP. Espada de ferro R$ 520, conquista de vários contratos. Sem bônus na criação.
+- Resgate: metade arredondada para baixo de cada tipo de saque da incursão, 1 dia perdido, 55% de HP. Dinheiro e equipamento anteriores ficam.
+- Noah: primeira escolha é permanente; diálogo e tempo de distração do Guerreiro mudam. Não há desfecho para Dante.
+- Save v1: JSON em localStorage; autosave periódico e em ações, incluindo posição, inimigos, coleta, contrato e decisão. Sem nuvem.
+- Arte original procedural por Canvas e Graphics; sem áudio nesta versão. Tela vertical, controles fora do mundo. Teclado WASD/setas, J/Espaço, K/Shift, E. Botão de poção e mochila.

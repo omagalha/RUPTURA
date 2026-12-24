@@ -4,7 +4,7 @@ type C=CanvasRenderingContext2D;
 function path(c:C,pts:number[][],fill:string,stroke='#202837',width=1.5){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();if(width){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke();}}
 function oval(c:C,x:number,y:number,rx:number,ry:number,fill:string,stroke?:string){c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();}}
 function line(c:C,pts:number[][],color:string,width:number){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke();}
-export function drawHunter(c:C,a:Appearance,dir:Direction='down',pose:Pose='idle',frame=0,kind:'human'|'goblin'|'warrior'='human'){
+export function drawHunter(c:C,a:Appearance,dir:Direction='down',pose:Pose='idle',frame=0,kind:'human'|'goblin'|'warrior'='human',armed=true){
  c.clearRect(0,0,100,106);c.save();c.translate(50,97);
  const walk=pose==='walk'?Math.sin(frame*Math.PI/2)*5:0, bob=pose==='walk'?Math.abs(walk)*.25:pose==='idle'?Math.sin(frame*Math.PI/2)*.8:0;
  const attack=pose==='attack', dodge=pose==='dodge', side=dir==='left'||dir==='right', back=dir==='up';
@@ -26,10 +26,10 @@ export function drawHunter(c:C,a:Appearance,dir:Direction='down',pose:Pose='idle
  line(c,[[l,-55],[l-4,-43-walk*.5]],body,8);oval(c,l-2,-34-walk*.7,5,6,skin,'#26343a');
  line(c,[[r,-55],[r+4,-46],[handX,handY]],'#25303a',10);
  line(c,[[r,-55],[r+4,-46]],body,7);oval(c,handX,handY,5,5,skin,'#25303a');
- if(!monster){path(c,[[handX-1,handY-3],[handX+4,handY-3],[handX+4,handY+8],[handX-1,handY+8]],'#7b5446');line(c,[[handX-6,handY-4],[handX+8,handY-4]],'#be9f6a',4);
+ if(!monster&&armed){path(c,[[handX-1,handY-3],[handX+4,handY-3],[handX+4,handY+8],[handX-1,handY+8]],'#7b5446');line(c,[[handX-6,handY-4],[handX+8,handY-4]],'#be9f6a',4);
  const tipX=attack?handX+18:handX+4, tipY=attack?handY-17:handY-31;
  path(c,[[handX-2,handY-7],[handX+5,handY-6],[tipX+3,tipY],[tipX,tipY-5],[tipX-4,tipY]],'#aeb7bb','#37454e',1.7);line(c,[[handX+1,handY-8],[tipX,tipY]],'#e5e9dc',1.3);}
- else {line(c,[[handX,handY+3],[handX+5,handY-27]],'#725039',7);path(c,[[handX+2,handY-15],[handX+13,handY-32],[handX+8,handY-37],[handX-2,handY-26]],'#a7ab99');}
+ else if(monster){line(c,[[handX,handY+3],[handX+5,handY-27]],'#725039',7);path(c,[[handX+2,handY-15],[handX+13,handY-32],[handX+8,handY-37],[handX-2,handY-26]],'#a7ab99');}
  if(warrior){path(c,[[-31,-55],[-12,-62],[4,-53],[0,-25],[-17,-13],[-32,-26]],'#214c8f','#142c50',3);path(c,[[-27,-52],[-13,-57],[-1,-51],[-4,-29],[-17,-19],[-27,-29]],'#407ecb','#a2c7e9',1.8);path(c,[[-15,-49],[-8,-37],[-16,-25],[-22,-37]],'#bddcf2','#234b83');}
  // head, ears and face
  if(monster){path(c,[[-13,-82],[-28,-91],[-22,-71],[-11,-71]],skin);path(c,[[13,-82],[28,-91],[22,-71],[11,-71]],skin);}
@@ -54,7 +54,7 @@ export function drawHunter(c:C,a:Appearance,dir:Direction='down',pose:Pose='idle
  if(pose==='hurt'){c.globalCompositeOperation='source-atop';c.fillStyle='#ff6b5b55';c.fillRect(-45,-100,90,105);}
  c.restore();
 }
-export function portrait(a:Appearance,kind:'human'|'goblin'|'warrior'='human'):HTMLCanvasElement{const cv=document.createElement('canvas');cv.width=100;cv.height=106;drawHunter(cv.getContext('2d')!,a,'down','idle',0,kind);return cv;}
-export function texture(scene:Phaser.Scene,key:string,a:Appearance,dir:Direction,pose:Pose,frame:number,kind:'human'|'goblin'|'warrior'='human'){
- const id=key+'-'+dir+'-'+pose+'-'+frame;if(!scene.textures.exists(id)){const cv=scene.textures.createCanvas(id,100,106)!;drawHunter(cv.context,a,dir,pose,frame,kind);cv.refresh();}return id;
+export function portrait(a:Appearance,kind:'human'|'goblin'|'warrior'='human',armed=true):HTMLCanvasElement{const cv=document.createElement('canvas');cv.width=100;cv.height=106;drawHunter(cv.getContext('2d')!,a,'down','idle',0,kind,armed);return cv;}
+export function texture(scene:Phaser.Scene,key:string,a:Appearance,dir:Direction,pose:Pose,frame:number,kind:'human'|'goblin'|'warrior'='human',armed=true){
+ const id=key+'-'+dir+'-'+pose+'-'+frame+'-'+armed;if(!scene.textures.exists(id)){const cv=scene.textures.createCanvas(id,100,106)!;drawHunter(cv.context,a,dir,pose,frame,kind,armed);cv.refresh();}return id;
 }
