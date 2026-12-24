@@ -1,3 +1,5 @@
+import {icons} from "./icons.mjs";
+await icons();
 import {readdir,readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const entries=await readdir('dist',{recursive:true,withFileTypes:true});

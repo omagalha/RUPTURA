@@ -1,4 +1,24 @@
 [
- {"id":"goblin","name":"Goblin","hp":40,"damage":13,"speed":77,"xp":18,"range":50,"windup":680,"loot":"goblin_fang"},
- {"id":"goblin_warrior","name":"Goblin Guerreiro","hp":210,"damage":48,"speed":99,"xp":65,"range":60,"windup":780,"loot":"raw_crystal"}
+  {
+    "id": "goblin",
+    "name": "Goblin",
+    "hp": 40,
+    "damage": 11,
+    "speed": 72,
+    "xp": 18,
+    "range": 50,
+    "windup": 820,
+    "loot": "goblin_fang"
+  },
+  {
+    "id": "goblin_warrior",
+    "name": "Goblin Guerreiro",
+    "hp": 210,
+    "damage": 48,
+    "speed": 99,
+    "xp": 65,
+    "range": 60,
+    "windup": 780,
+    "loot": "raw_crystal"
+  }
 ]

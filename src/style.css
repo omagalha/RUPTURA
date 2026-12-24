@@ -22,3 +22,16 @@ body{touch-action:manipulation}
 #event{top:8px}
 #toast{bottom:12px}
 @media(max-height:700px){#scene-status{padding:3px 9px;min-height:33px}#controls{height:142px}.control-row #joystick{width:96px;height:96px}#controls #hint{min-height:19px;font-size:11px;padding:2px 0}}
+#scene-status{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:51px;height:51px;padding:4px 12px}
+#scene-status #location{line-height:1.05;font-size:11px}
+#scene-status #objective{flex:none;line-height:1.15;font-size:12px;max-width:100%;min-height:14px}
+#game{background:#182d3a}
+.dialog-head canvas{width:112px;height:119px}
+.dialog-head h2{font-size:22px;overflow-wrap:anywhere}
+.panel button:disabled{color:#a2b4c4;opacity:.54}
+@media(max-height:700px){#scene-status{height:47px;min-height:47px}}
+#scene-status #event{position:absolute;inset:0;width:100%;max-width:none;border-radius:0;border-width:0 0 1px;padding:3px 12px;transform:translateY(-3px);height:100%;box-shadow:none}
+#scene-status #event.visible{transform:none}
+#scene-status #event canvas{width:43px;height:43px;object-fit:contain;flex:none}
+#scene-status #event strong{font-size:13px;line-height:1.15}
+#scene-status #event .eyebrow{font-size:10px;margin-bottom:1px}

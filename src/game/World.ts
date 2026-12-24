@@ -37,11 +37,12 @@ export class World extends Phaser.Scene {
  for(const initial of MAPS.forest.enemies){const saved=p.enemies[initial.id];if(saved&&!p.kills.includes(initial.id))this.spawnMob(initial.id,initial.type,saved.x,saved.y,saved.hp,initial);}
  if(p.encounter&&!p.kills.includes('warrior')){const saved=p.enemies.warrior;if(saved)this.spawnMob('warrior','goblin_warrior',saved.x,saved.y,saved.hp,{x:345,y:260});}
  }
- for(const a of this.anchors){if(a.kind==='node')continue;const label=this.add.text(a.x,a.y+9,a.label,{fontFamily:'system-ui',fontSize:'12px',fontStyle:'bold',color:'#dcebf0',backgroundColor:'#162c40dd',padding:{x:6,y:3}}).setOrigin(.5,0).setDepth(a.y+3);label.setShadow(0,1,'#101923',2);}
- this.player=this.add.sprite(this.s.position.x,this.s.position.y,texture(this,'player-'+JSON.stringify(this.s.appearance),this.s.appearance,this.direction,'idle',0)).setOrigin(.5,.91).setScale(.98).setDepth(this.s.position.y);
- this.mark=this.add.graphics().setDepth(9998);this.fx=this.add.graphics().setDepth(10000);this.cameras.main.setBounds(0,0,m.width,m.height);this.cameras.main.startFollow(this.player,true,.18,.18);this.cameras.main.centerOn(this.player.x,this.player.y);
+ for(const a of this.anchors){if(a.kind==='node')continue;const label=this.add.text(a.x,a.y+9,a.label,{fontFamily:'system-ui',fontSize:this.s.zone==='forest'?'12px':'15px',fontStyle:'bold',color:'#dcebf0',backgroundColor:'#162c40dd',padding:{x:6,y:3}}).setOrigin(.5,0).setDepth(a.y+3);label.setShadow(0,1,'#101923',2);}
+ this.player=this.add.sprite(this.s.position.x,this.s.position.y,texture(this,'player-'+this.s.weapon+'-'+JSON.stringify(this.s.appearance),this.s.appearance,this.direction,'idle',0,'human',true,this.s.weapon)).setOrigin(.5,.91).setScale(.98).setDepth(this.s.position.y);
+ this.mark=this.add.graphics().setDepth(9998);this.fx=this.add.graphics().setDepth(10000);this.frameCamera();
  this.hooks.change();
  }
+ frameCamera(){if(!this.player)return;const m=MAPS[this.s.zone],cam=this.cameras.main;cam.setBounds(0,0,m.width,m.height);if(this.s.zone==='forest'){cam.setZoom(1);cam.startFollow(this.player,true,.18,.18);cam.centerOn(this.player.x,this.player.y);}else{cam.stopFollow();cam.removeBounds();cam.setZoom(Math.min(cam.width/m.width,cam.height/m.height));cam.centerOn(m.width/2,m.height/2);}}
  spawnMob(id:string,type:string,x:number,y:number,hp:number,home:Point){const e=enemy(type),kind=type==='goblin_warrior'?'warrior':'goblin';const sprite=this.add.sprite(x,y,texture(this,type,goblinLook,'down','idle',0,kind)).setOrigin(.5,.91).setScale(type==='goblin_warrior'?1.04:.72).setDepth(y);this.mobs.push({id,type,hp,maxHp:e.hp,pos:{x,y},home:{...home},sprite,direction:'down',state:'idle',until:0,telegraph:{x,y},hurt:0,bar:this.add.graphics().setDepth(9997)});if(this.s.portal)this.s.portal.enemies[id]={hp,x,y};}
  spawnWarrior(help:boolean){const p=this.s.portal;if(!p||p.kills.includes('warrior')||this.mobs.some(m=>m.id==='warrior'))return;const x=345,y=260;this.spawnMob('warrior','goblin_warrior',x,y,enemy('goblin_warrior').hp,{x,y});const mob=this.mobs.at(-1)!;if(help){mob.state='recover';mob.until=this.sim+1400;this.float(this.s.position.x,this.s.position.y-66,'Noah escapou!','#b8e8d1');}else{mob.state='recover';mob.until=this.sim+750;}this.encounterCooldown=this.sim+900;this.cameras.main.shake(220,.007);}
  private revealEncounter(){
@@ -60,15 +61,15 @@ export class World extends Phaser.Scene {
  if(this.s.zone==='room'){this.block(p,34,110,145,243);this.block(p,234,110,354,194);}if(this.s.zone==='guild'){this.block(p,117,113,323,199);this.block(p,326,114,415,221);}if(this.s.zone==='market'){this.block(p,62,171,327,240);}
  }
  private block(p:Point,x1:number,y1:number,x2:number,y2:number){if(p.x>x1&&p.x<x2&&p.y>y1&&p.y<y2){const dd=[p.x-x1,x2-p.x,p.y-y1,y2-p.y];const min=dd.indexOf(Math.min(...dd));if(min===0)p.x=x1;else if(min===1)p.x=x2;else if(min===2)p.y=y1;else p.y=y2;}}
- private hit(){const p=this.s.position;const targets=this.mobs.filter(m=>withinArc(p,m.pos,this.attackDir,91,1.11));if(!targets.length)return;wear(this.s);const damage=weaponDamage(this.s);let levels=0;
+ private hit(){const p=this.s.position;const targets=this.mobs.filter(m=>withinArc(p,m.pos,this.attackDir,91,1.11));if(!targets.length)return;const damage=weaponDamage(this.s);wear(this.s);let levels=0;
  for(const m of targets){m.hp=Math.max(0,m.hp-damage);m.hurt=this.sim+180;const v=toward(p,m.pos);m.pos.x+=v.x*(m.type==='goblin_warrior'?6:21);m.pos.y+=v.y*(m.type==='goblin_warrior'?6:21);this.constrain(m.pos);if(m.type!=='goblin_warrior'){m.state='stun';m.until=this.sim+270;}
  this.float(m.pos.x,m.pos.y-58,'−'+damage,'#ffe4a5');this.s.portal!.enemies[m.id]={hp:m.hp,x:m.pos.x,y:m.pos.y};if(m.hp<=0){levels+=kill(this.s,m.id,m.type);this.float(m.pos.x,m.pos.y-35,'+'+enemy(m.type).xp+' XP','#a8e4f0');m.bar.destroy();this.tweens.add({targets:m.sprite,alpha:0,scaleX:m.sprite.scaleX*.7,scaleY:m.sprite.scaleY*.7,duration:250,onComplete:()=>m.sprite.destroy()});}}
  this.mobs=this.mobs.filter(m=>m.hp>0);this.hitstop=65;this.cameras.main.shake(85,.004);this.hooks.change();if(levels)this.hooks.level();
  }
  private mobTick(m:Mob,dt:number){const e=enemy(m.type),p=this.s.position,d=distance(p,m.pos),boss=m.type==='goblin_warrior';let moving=false;let pose:Pose='idle';
- if(m.state==='windup'){m.direction=getDir(m.telegraph.x-m.pos.x,m.telegraph.y-m.pos.y);if(this.sim>=m.until){if(!evadeHit(p,m.pos,e.range+9,this.sim<this.dodgeUntil||this.sim<this.hurtUntil)){if(dealDamage(this.s,e.damage)){this.hooks.defeat();return;}this.hurtUntil=this.sim+480;const v=toward(m.pos,p);p.x+=v.x*20;p.y+=v.y*20;this.constrain(p);this.float(p.x,p.y-73,'−'+e.damage,'#ff867b');this.cameras.main.shake(150,.008);this.hooks.change();}m.state='recover';m.until=this.sim+(boss?970:760);pose='attack';}}
+ if(m.state==='windup'){m.direction=getDir(m.telegraph.x-m.pos.x,m.telegraph.y-m.pos.y);if(this.sim>=m.until){if(!evadeHit(p,m.pos,e.range+6,this.sim<this.dodgeUntil||this.sim<this.hurtUntil)){if(dealDamage(this.s,e.damage)){this.hooks.defeat();return;}this.hurtUntil=this.sim+480;const v=toward(m.pos,p);p.x+=v.x*20;p.y+=v.y*20;this.constrain(p);this.float(p.x,p.y-73,'−'+e.damage,'#ff867b');this.cameras.main.shake(150,.008);this.hooks.change();}m.state='recover';m.until=this.sim+(boss?970:760);pose='attack';}}
  else if(m.state==='recover'||m.state==='stun'){if(this.sim>=m.until)m.state='idle';else if(m.state==='recover'&&m.until-this.sim>(boss?690:500))pose='attack';}
- else if(d<(boss?245:154)&&distance(m.pos,m.home)<(boss?410:230)&&this.sim>this.encounterCooldown){
+ else if(d<(boss?245:138)&&distance(m.pos,m.home)<(boss?410:230)&&this.sim>this.encounterCooldown){
  if(d<=e.range+2){m.state='windup';m.until=this.sim+e.windup;m.telegraph={...p};m.direction=getDir(p.x-m.pos.x,p.y-m.pos.y);}
  else {const v=toward(m.pos,p);m.pos.x+=v.x*e.speed*dt;m.pos.y+=v.y*e.speed*dt;m.direction=getDir(v.x,v.y);moving=true;m.state='chase';}
  }else if(distance(m.pos,m.home)>12){const v=toward(m.pos,m.home);m.pos.x+=v.x*e.speed*.7*dt;m.pos.y+=v.y*e.speed*.7*dt;m.direction=getDir(v.x,v.y);moving=true;m.state='idle';}
@@ -94,10 +95,10 @@ export class World extends Phaser.Scene {
  if(this.paused)return;
  if(this.sim<this.dodgeUntil){p.x+=this.dodgeDir.x*320*dt;p.y+=this.dodgeDir.y*320*dt;}else if(moving){const speed=this.sim-this.attacked<260?64:148;p.x+=i.x*speed*dt;p.y+=i.y*speed*dt;}
  this.constrain(p);
- if(forest&&this.sim>=this.dodgeUntil){for(const m of this.mobs){const d=distance(p,m.pos),min=m.type==='goblin_warrior'?46:34;if(d<min){const v=d<.01?dirVec[this.direction]:toward(m.pos,p);p.x=m.pos.x+v.x*min;p.y=m.pos.y+v.y*min;}}this.constrain(p);}
+ if(forest&&this.sim>=this.dodgeUntil){for(const m of this.mobs){const d=distance(p,m.pos),min=m.type==='goblin_warrior'?48:40;if(d<min){const v=d<.01?dirVec[this.direction]:toward(m.pos,p);p.x=m.pos.x+v.x*min;p.y=m.pos.y+v.y*min;}}this.constrain(p);}
  if(forest&&this.sim-this.lastSpend>500)regenerate(this.s,dt);
  let pose:Pose=this.sim<this.hurtUntil?'hurt':this.sim<this.dodgeUntil?'dodge':this.sim-this.attacked<280?'attack':moving?'walk':'idle';
- this.player.setPosition(p.x,p.y).setDepth(p.y).setTexture(texture(this,'player-'+JSON.stringify(this.s.appearance),this.s.appearance,this.direction,pose,Math.floor(this.sim/125)%4));if(pose==='dodge')this.player.setAlpha(.72);else this.player.setAlpha(1);
+ this.player.setPosition(p.x,p.y).setDepth(p.y).setTexture(texture(this,'player-'+this.s.weapon+'-'+JSON.stringify(this.s.appearance),this.s.appearance,this.direction,pose,Math.floor(this.sim/125)%4,'human',true,this.s.weapon));if(pose==='dodge')this.player.setAlpha(.72);else this.player.setAlpha(1);
  this.fx.clear();if(this.sim-this.attacked<230){const a=Math.atan2(this.attackDir.y,this.attackDir.x),r=63;this.fx.lineStyle(7,0xc4e4ea,.65).beginPath().arc(p.x,p.y-22,r,a-1.05,a+1.05,false).strokePath();this.fx.lineStyle(2,0xfff2cb,.95).beginPath().arc(p.x,p.y-22,r+4,a-1.02,a+1.02,false).strokePath();}if(pose==='dodge'){this.fx.fillStyle(0x9cbdd5,.16).fillEllipse(p.x-this.dodgeDir.x*25,p.y-32-this.dodgeDir.y*25,35,70);}
  for(const m of [...this.mobs]){this.mobTick(m,dt);if(this.paused||this.s.zone!=='forest')return;}
  this.portals.forEach(g=>g.draw(this.sim));for(const n of this.npcs)n.sprite.setTexture(texture(this,n.key,n.look,'down','idle',Math.floor(this.sim/250)%4,'human',n.key==='noah'));

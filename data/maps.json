@@ -1,7 +1,186 @@
 {
- "room":{"name":"Quarto alugado","width":390,"height":570,"spawn":[195,365],"anchors":[{"id":"bed","label":"Cama","x":95,"y":265},{"id":"rent","label":"Aluguel","x":290,"y":220},{"id":"guild","label":"Sair para a guilda","x":195,"y":520}]},
- "guild":{"name":"Guilda de caçadores","width":440,"height":620,"spawn":[220,520],"anchors":[{"id":"maya","label":"Maya · contratos","x":220,"y":225},{"id":"noah","label":"Noah Vance","x":90,"y":340},{"id":"poster","label":"Cartaz","x":365,"y":260},{"id":"portal","label":"Portal F","x":325,"y":395},{"id":"room","label":"Voltar ao quarto","x":92,"y":540},{"id":"market","label":"Mercado","x":345,"y":555}]},
- "forest":{"name":"Selva do portal · Rank F","width":690,"height":1000,"spawn":[345,865],"anchors":[{"id":"exit","label":"Retornar pelo portal","x":345,"y":927}],
- "enemies":[{"id":"g1","type":"goblin","x":252,"y":710},{"id":"g2","type":"goblin","x":435,"y":585},{"id":"g3","type":"goblin","x":230,"y":430},{"id":"g4","type":"goblin","x":475,"y":300}],"nodes":[{"id":"h1","type":"forest_herb","x":440,"y":817},{"id":"h2","type":"forest_herb","x":214,"y":570},{"id":"h3","type":"forest_herb","x":465,"y":410},{"id":"c1","type":"raw_crystal","x":345,"y":230}],"encounter":{"x":345,"y":260}},
- "market":{"name":"Mercado da guilda","width":390,"height":570,"spawn":[195,400],"anchors":[{"id":"merchant","label":"Balcão de comércio","x":195,"y":254},{"id":"guild","label":"Guilda","x":84,"y":520},{"id":"room","label":"Voltar ao quarto","x":305,"y":520},{"id":"noah_market","label":"Noah Vance","x":315,"y":350}]}
+  "room": {
+    "name": "Quarto alugado",
+    "width": 390,
+    "height": 570,
+    "spawn": [
+      195,
+      365
+    ],
+    "anchors": [
+      {
+        "id": "bed",
+        "label": "Cama",
+        "x": 95,
+        "y": 265
+      },
+      {
+        "id": "rent",
+        "label": "Aluguel",
+        "x": 290,
+        "y": 220
+      },
+      {
+        "id": "guild",
+        "label": "Sair para a guilda",
+        "x": 195,
+        "y": 520
+      }
+    ]
+  },
+  "guild": {
+    "name": "Guilda de caçadores",
+    "width": 440,
+    "height": 620,
+    "spawn": [
+      220,
+      520
+    ],
+    "anchors": [
+      {
+        "id": "maya",
+        "label": "Maya · contratos",
+        "x": 220,
+        "y": 225
+      },
+      {
+        "id": "noah",
+        "label": "Noah Vance",
+        "x": 90,
+        "y": 340
+      },
+      {
+        "id": "poster",
+        "label": "Cartaz",
+        "x": 365,
+        "y": 260
+      },
+      {
+        "id": "portal",
+        "label": "Portal F",
+        "x": 325,
+        "y": 395
+      },
+      {
+        "id": "room",
+        "label": "Voltar ao quarto",
+        "x": 92,
+        "y": 540
+      },
+      {
+        "id": "market",
+        "label": "Mercado",
+        "x": 345,
+        "y": 555
+      }
+    ]
+  },
+  "forest": {
+    "name": "Selva do portal · Rank F",
+    "width": 690,
+    "height": 1000,
+    "spawn": [
+      345,
+      795
+    ],
+    "anchors": [
+      {
+        "id": "exit",
+        "label": "Retornar pelo portal",
+        "x": 345,
+        "y": 927
+      }
+    ],
+    "enemies": [
+      {
+        "id": "g1",
+        "type": "goblin",
+        "x": 252,
+        "y": 710
+      },
+      {
+        "id": "g2",
+        "type": "goblin",
+        "x": 435,
+        "y": 585
+      },
+      {
+        "id": "g3",
+        "type": "goblin",
+        "x": 230,
+        "y": 430
+      },
+      {
+        "id": "g4",
+        "type": "goblin",
+        "x": 475,
+        "y": 300
+      }
+    ],
+    "nodes": [
+      {
+        "id": "h1",
+        "type": "forest_herb",
+        "x": 440,
+        "y": 817
+      },
+      {
+        "id": "h2",
+        "type": "forest_herb",
+        "x": 214,
+        "y": 570
+      },
+      {
+        "id": "h3",
+        "type": "forest_herb",
+        "x": 465,
+        "y": 410
+      },
+      {
+        "id": "c1",
+        "type": "raw_crystal",
+        "x": 345,
+        "y": 230
+      }
+    ],
+    "encounter": {
+      "x": 345,
+      "y": 260
+    }
+  },
+  "market": {
+    "name": "Mercado da guilda",
+    "width": 390,
+    "height": 570,
+    "spawn": [
+      195,
+      400
+    ],
+    "anchors": [
+      {
+        "id": "merchant",
+        "label": "Balcão de comércio",
+        "x": 195,
+        "y": 254
+      },
+      {
+        "id": "guild",
+        "label": "Guilda",
+        "x": 84,
+        "y": 520
+      },
+      {
+        "id": "room",
+        "label": "Voltar ao quarto",
+        "x": 305,
+        "y": 520
+      },
+      {
+        "id": "noah_market",
+        "label": "Noah Vance",
+        "x": 315,
+        "y": 350
+      }
+    ]
+  }
 }
