@@ -1,20 +1,100 @@
 import Phaser from 'phaser';
-import {DEFAULT_LOOK,Direction,Pose} from '../core/types';
+import {DEFAULT_LOOK,Direction,Pose,NOAH,MAYA,Appearance} from '../core/types';
+import {Save,MAPS,enemy,createSave,attackCost,dodgeCost,regenerate,weaponDamage,wear,dealDamage,kill,collect,contractProgress} from '../core/rules';
+import {Point,distance,toward,withinArc,evadeHit} from '../core/combat';
 import {texture} from './art';
 import {Controls} from './input';
+import {mapTexture,treeTexture,nodeTexture,portalEffect} from './scenery';
+export interface Anchor{id:string;label:string;x:number;y:number;kind?:'node';type?:string}
+interface Mob {id:string;type:string;hp:number;maxHp:number;pos:Point;home:Point;sprite:Phaser.GameObjects.Sprite;direction:Direction;state:'idle'|'chase'|'windup'|'recover'|'stun';until:number;telegraph:Point;hurt:number;bar:Phaser.GameObjects.Graphics}
+export interface Hooks {ready:()=>void;change:()=>void;interact:(a:Anchor)=>void;toast:(s:string)=>void;defeat:()=>void;encounter:()=>void;level:()=>void;loot:(id:string)=>void}
+const dirVec:Record<Direction,Point>={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+const getDir=(x:number,y:number):Direction=>Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
+const goblinLook:Appearance={...DEFAULT_LOOK,hair:1,shirtColor:'#645848'};
 export class World extends Phaser.Scene {
- player!:Phaser.GameObjects.Sprite; controls!:Controls; direction:Direction='down'; look=DEFAULT_LOOK; pos={x:195,y:250};
+ player!:Phaser.GameObjects.Sprite;controls!:Controls;direction:Direction='down';s:Save=createSave('Caçador');hooks!:Hooks;
+ anchors:Anchor[]=[];mobs:Mob[]=[];nodes=new Map<string,Phaser.GameObjects.Sprite>();npcs: {sprite:Phaser.GameObjects.Sprite;look:Appearance;key:string}[]=[];portals:ReturnType<typeof portalEffect>[]=[];
+ fx!:Phaser.GameObjects.Graphics;mark!:Phaser.GameObjects.Graphics;sim=0;attacked=-1000;attackResolve=0;dodgeUntil=0;lastSpend=-1000;hurtUntil=0;hitstop=0;moveDir:Point={x:0,y:1};attackDir:Point={x:0,y:1};dodgeDir:Point={x:0,y:1};syncAt=0;lastHint='';paused=false;pendingEncounter=false;encounterCooldown=0;toastAt=0;
  constructor(){super('world');}
- create(){
- const g=this.add.graphics();g.fillStyle(0x34444c).fillRect(0,0,390,570);
- for(let y=0;y<570;y+=40)for(let x=0;x<390;x+=40){g.fillStyle((x/40+y/40)%2?0x3c4d53:0x405058).fillRect(x+1,y+1,38,38);}
- g.fillStyle(0x253444).fillRect(0,0,390,100).fillRect(0,0,24,570).fillRect(366,0,24,570);
- g.fillStyle(0x8d7157).fillRoundedRect(37,113,96,134,7);g.fillStyle(0x768daa).fillRoundedRect(44,130,82,110,6);g.fillStyle(0xb9c4c6).fillRoundedRect(52,136,66,29,5);
- g.fillStyle(0x725e48).fillRect(242,112,107,45);g.fillStyle(0x243c50).fillRect(258,118,45,24);
- this.add.text(195,76,'QUARTO • DIA 1',{fontSize:'17px',fontStyle:'bold',color:'#e5e2cf'}).setOrigin(.5);
- this.player=this.add.sprite(this.pos.x,this.pos.y,texture(this,'player',this.look,this.direction,'idle',0)).setOrigin(.5,.91).setScale(.83).setDepth(100);
- this.cameras.main.setBounds(0,0,390,570);this.cameras.main.startFollow(this.player,true,.12,.12);
- this.controls=new Controls(this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,SPACE,K,SHIFT,E') as Record<string,Phaser.Input.Keyboard.Key>);
+ create(){this.controls=new Controls(this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,J,SPACE,K,SHIFT,E') as Record<string,Phaser.Input.Keyboard.Key>);this.loadZone();this.hooks.ready();}
+ setPaused(value:boolean){this.paused=value;if(this.controls){this.controls.enabled=!value;this.controls.clear();}}
+ setSave(s:Save){this.s=s;this.loadZone();}
+ loadZone(){
+ if(!this.controls)return;
+ this.children.removeAll(true);this.anchors=[];this.mobs=[];this.nodes.clear();this.npcs=[];this.portals=[];this.sim=0;this.attacked=-1000;this.attackResolve=0;this.dodgeUntil=0;this.lastSpend=-1000;this.hurtUntil=0;this.hitstop=0;this.syncAt=0;this.pendingEncounter=false;this.encounterCooldown=0;this.lastHint='';this.controls.clear();
+ const m=MAPS[this.s.zone];this.add.image(0,0,mapTexture(this,this.s.zone)).setOrigin(0).setDepth(-100);
+ this.anchors=m.anchors.map(a=>({...a}));
+ const npc=(key:string,a:Appearance,x:number,y:number,dir:Direction='down')=>{const sprite=this.add.sprite(x,y,texture(this,key,a,dir,'idle',0)).setOrigin(.5,.91).setScale(.8).setDepth(y);this.npcs.push({sprite,look:a,key});};
+ if(this.s.zone==='guild'){npc('maya',MAYA,220,151);npc('noah',NOAH,91,300);this.portals.push(portalEffect(this,325,359));}
+ if(this.s.zone==='market'){npc('merchant',{...MAYA,body:0,hair:5,hairColor:'#6d6256',shirtColor:'#796745'},195,201);npc('noah',NOAH,315,325);}
+ if(this.s.zone==='forest'&&this.s.portal){
+ const p=this.s.portal;
+ // Canopy at the edges and in pockets, paths remain open.
+ const trees=[[52,120],[100,205],[45,320],[75,470],[38,615],[79,770],[48,935],[637,135],[585,220],[652,385],[605,505],[645,665],[607,815],[645,960],[145,72],[520,85],[120,350],[560,600],[145,910],[535,920],[115,615],[590,355]];
+ trees.forEach(([x,y],i)=>this.add.image(x,y,treeTexture(this,i%4)).setOrigin(.5,.93).setScale(.9+(i%3)*.12).setDepth(y));
+ this.portals.push(portalEffect(this,345,890));
+ MAPS.forest.nodes.forEach(n=>{if(!p.collected.includes(n.id)){this.nodes.set(n.id,this.add.sprite(n.x,n.y,nodeTexture(this,n.type)).setOrigin(.5,.9).setDepth(n.y));this.anchors.push({id:n.id,label:n.type==='raw_crystal'?'Cristal bruto':'Erva do portal',x:n.x,y:n.y,kind:'node',type:n.type});}});
+ for(const initial of MAPS.forest.enemies){const saved=p.enemies[initial.id];if(saved&&!p.kills.includes(initial.id))this.spawnMob(initial.id,initial.type,saved.x,saved.y,saved.hp,initial);}
+ if(p.encounter&&!p.kills.includes('warrior')){const saved=p.enemies.warrior;if(saved)this.spawnMob('warrior','goblin_warrior',saved.x,saved.y,saved.hp,{x:345,y:150});}
  }
- update(time:number,dt:number){if(!this.controls)return;const i=this.controls.read(),moving=Math.hypot(i.x,i.y)>.1;let pose:Pose=moving?'walk':'idle';if(moving){this.direction=Math.abs(i.x)>Math.abs(i.y)?(i.x>0?'right':'left'):(i.y>0?'down':'up');this.pos.x=Phaser.Math.Clamp(this.pos.x+i.x*140*dt/1000,40,350);this.pos.y=Phaser.Math.Clamp(this.pos.y+i.y*140*dt/1000,150,545);}if(i.attack)pose='attack';if(i.dodge)pose='dodge';this.player.setPosition(this.pos.x,this.pos.y).setTexture(texture(this,'player',this.look,this.direction,pose,Math.floor(time/130)%4));if(i.interact)document.querySelector('#hint')!.textContent='Você está no seu quarto.';}
+ for(const a of this.anchors){if(a.kind==='node')continue;const label=this.add.text(a.x,a.y+9,a.label,{fontFamily:'system-ui',fontSize:'12px',fontStyle:'bold',color:'#dcebf0',backgroundColor:'#162c40dd',padding:{x:6,y:3}}).setOrigin(.5,0).setDepth(a.y+3);label.setShadow(0,1,'#101923',2);}
+ this.player=this.add.sprite(this.s.position.x,this.s.position.y,texture(this,'player-'+JSON.stringify(this.s.appearance),this.s.appearance,this.direction,'idle',0)).setOrigin(.5,.91).setScale(.86).setDepth(this.s.position.y);
+ this.mark=this.add.graphics().setDepth(9998);this.fx=this.add.graphics().setDepth(10000);this.cameras.main.setBounds(0,0,m.width,m.height);this.cameras.main.startFollow(this.player,true,.18,.18);this.cameras.main.centerOn(this.player.x,this.player.y);
+ this.hooks.change();
+ }
+ spawnMob(id:string,type:string,x:number,y:number,hp:number,home:Point){const e=enemy(type),kind=type==='goblin_warrior'?'warrior':'goblin';const sprite=this.add.sprite(x,y,texture(this,type,goblinLook,'down','idle',0,kind)).setOrigin(.5,.91).setScale(type==='goblin_warrior'?1.04:.72).setDepth(y);this.mobs.push({id,type,hp,maxHp:e.hp,pos:{x,y},home:{...home},sprite,direction:'down',state:'idle',until:0,telegraph:{x,y},hurt:0,bar:this.add.graphics().setDepth(9997)});if(this.s.portal)this.s.portal.enemies[id]={hp,x,y};}
+ spawnWarrior(help:boolean){const p=this.s.portal;if(!p||p.kills.includes('warrior')||this.mobs.some(m=>m.id==='warrior'))return;const x=345,y=120;this.spawnMob('warrior','goblin_warrior',x,y,enemy('goblin_warrior').hp,{x,y});const mob=this.mobs.at(-1)!;if(help){mob.state='recover';mob.until=this.sim+1400;this.float(this.s.position.x,this.s.position.y-66,'Noah escapou!','#b8e8d1');}else{mob.state='recover';mob.until=this.sim+750;}this.encounterCooldown=this.sim+900;this.cameras.main.shake(220,.007);}
+ private float(x:number,y:number,text:string,color='#fff4d2'){const t=this.add.text(x,y,text,{fontFamily:'system-ui',fontSize:'15px',fontStyle:'bold',color,stroke:'#142335',strokeThickness:3}).setOrigin(.5).setDepth(12000);this.tweens.add({targets:t,y:y-29,alpha:0,duration:830,ease:'Cubic.easeOut',onComplete:()=>t.destroy()});}
+ private constrain(p:Point){const m=MAPS[this.s.zone];p.x=Phaser.Math.Clamp(p.x,34,m.width-34);p.y=Phaser.Math.Clamp(p.y,this.s.zone==='forest'?70:155,m.height-24);
+ // Furniture collision in safe hubs. Allow approaching from any side.
+ if(this.s.zone==='room'){this.block(p,34,110,145,243);this.block(p,234,110,354,194);}if(this.s.zone==='guild'){this.block(p,117,113,323,199);this.block(p,326,114,415,221);}if(this.s.zone==='market'){this.block(p,62,171,327,240);}
+ }
+ private block(p:Point,x1:number,y1:number,x2:number,y2:number){if(p.x>x1&&p.x<x2&&p.y>y1&&p.y<y2){const dd=[p.x-x1,x2-p.x,p.y-y1,y2-p.y];const min=dd.indexOf(Math.min(...dd));if(min===0)p.x=x1;else if(min===1)p.x=x2;else if(min===2)p.y=y1;else p.y=y2;}}
+ private hit(){const p=this.s.position;const targets=this.mobs.filter(m=>withinArc(p,m.pos,this.attackDir,91,1.11));if(!targets.length)return;wear(this.s);const damage=weaponDamage(this.s);let levels=0;
+ for(const m of targets){m.hp=Math.max(0,m.hp-damage);m.hurt=this.sim+180;const v=toward(p,m.pos);m.pos.x+=v.x*(m.type==='goblin_warrior'?6:21);m.pos.y+=v.y*(m.type==='goblin_warrior'?6:21);this.constrain(m.pos);if(m.type!=='goblin_warrior'){m.state='stun';m.until=this.sim+270;}
+ this.float(m.pos.x,m.pos.y-58,'−'+damage,'#ffe4a5');this.s.portal!.enemies[m.id]={hp:m.hp,x:m.pos.x,y:m.pos.y};if(m.hp<=0){levels+=kill(this.s,m.id,m.type);this.float(m.pos.x,m.pos.y-35,'+'+enemy(m.type).xp+' XP','#a8e4f0');m.bar.destroy();this.tweens.add({targets:m.sprite,alpha:0,scaleX:m.sprite.scaleX*.7,scaleY:m.sprite.scaleY*.7,duration:250,onComplete:()=>m.sprite.destroy()});}}
+ this.mobs=this.mobs.filter(m=>m.hp>0);this.hitstop=65;this.cameras.main.shake(85,.004);this.hooks.change();if(levels)this.hooks.level();
+ }
+ private mobTick(m:Mob,dt:number){const e=enemy(m.type),p=this.s.position,d=distance(p,m.pos),boss=m.type==='goblin_warrior';let moving=false;let pose:Pose='idle';
+ if(m.state==='windup'){m.direction=getDir(m.telegraph.x-m.pos.x,m.telegraph.y-m.pos.y);if(this.sim>=m.until){if(!evadeHit(p,m.pos,e.range+9,this.sim<this.dodgeUntil||this.sim<this.hurtUntil)){if(dealDamage(this.s,e.damage)){this.hooks.defeat();return;}this.hurtUntil=this.sim+480;const v=toward(m.pos,p);p.x+=v.x*20;p.y+=v.y*20;this.constrain(p);this.float(p.x,p.y-73,'−'+e.damage,'#ff867b');this.cameras.main.shake(150,.008);this.hooks.change();}m.state='recover';m.until=this.sim+(boss?970:760);pose='attack';}}
+ else if(m.state==='recover'||m.state==='stun'){if(this.sim>=m.until)m.state='idle';else if(m.state==='recover'&&m.until-this.sim>(boss?690:500))pose='attack';}
+ else if(d<(boss?245:154)&&distance(m.pos,m.home)<(boss?410:230)&&this.sim>this.encounterCooldown){
+ if(d<=e.range+2){m.state='windup';m.until=this.sim+e.windup;m.telegraph={...p};m.direction=getDir(p.x-m.pos.x,p.y-m.pos.y);}
+ else {const v=toward(m.pos,p);m.pos.x+=v.x*e.speed*dt;m.pos.y+=v.y*e.speed*dt;m.direction=getDir(v.x,v.y);moving=true;m.state='chase';}
+ }else if(distance(m.pos,m.home)>12){const v=toward(m.pos,m.home);m.pos.x+=v.x*e.speed*.7*dt;m.pos.y+=v.y*e.speed*.7*dt;m.direction=getDir(v.x,v.y);moving=true;m.state='idle';}
+ if(m.hurt>this.sim)pose='hurt';else if(moving)pose='walk';else if(m.state==='windup')pose='attack';
+ this.constrain(m.pos);m.sprite.setPosition(m.pos.x,m.pos.y).setDepth(m.pos.y).setTexture(texture(this,m.type,goblinLook,m.direction,pose,Math.floor(this.sim/130)%4,boss?'warrior':'goblin'));
+ m.bar.clear();if(d<235||m.hp<m.maxHp){const x=m.pos.x,y=m.pos.y-(boss?114:83);m.bar.fillStyle(0x152534,.9).fillRoundedRect(x-23,y,46,6,3);m.bar.fillStyle(boss?0x6c98e2:0xe69574).fillRoundedRect(x-22,y+1,44*m.hp/m.maxHp,4,2);}
+ if(m.state==='windup'){const progress=1-Math.max(0,m.until-this.sim)/e.windup;m.bar.fillStyle(0xe55f50,.12+progress*.2).fillCircle(m.pos.x,m.pos.y,e.range+8);m.bar.lineStyle(2,boss?0xffbe68:0xe99979,.85).strokeCircle(m.pos.x,m.pos.y,e.range+8);m.bar.lineStyle(3,0xffd992,.95).beginPath().arc(m.pos.x,m.pos.y,e.range+8,-Math.PI/2,-Math.PI/2+Math.PI*2*progress,false).strokePath();}
+ if(this.s.portal)this.s.portal.enemies[m.id]={hp:m.hp,x:m.pos.x,y:m.pos.y};
+ }
+ nearest(){return this.anchors.filter(a=>distance(a,this.s.position)<=80).sort((a,b)=>distance(a,this.s.position)-distance(b,this.s.position))[0];}
+ update(_time:number,delta:number){
+ if(!this.controls||!this.player||this.paused)return;
+ const dt=Math.min(delta,40)/1000;if(this.hitstop>0){this.hitstop-=delta;return;}this.sim+=dt*1000;const p=this.s.position,i=this.controls.read();const forest=this.s.zone==='forest';let moving=Math.hypot(i.x,i.y)>.12;
+ if(moving){this.moveDir={x:i.x,y:i.y};if(this.sim>=this.dodgeUntil&&this.sim-this.attacked>240)this.direction=getDir(i.x,i.y);}
+ if(i.dodge&&this.sim>=this.dodgeUntil&&this.sim-this.attacked>200){if(!forest||dodgeCost(this.s)){this.dodgeUntil=this.sim+255;this.lastSpend=this.sim;this.dodgeDir=moving?{x:i.x,y:i.y}:{...dirVec[this.direction]};this.hooks.change();}else this.warn('Sem stamina para esquivar.');}
+ if(i.attack&&this.sim-this.attacked>420&&this.sim>=this.dodgeUntil){
+ if(!forest||attackCost(this.s)){this.attacked=this.sim;this.lastSpend=this.sim;this.attackDir=moving?{x:i.x,y:i.y}:{...dirVec[this.direction]};
+ // soft targeting only within the forward semicircle, not through enemies behind
+ if(forest){const target=this.mobs.filter(m=>distance(m.pos,p)<100&&withinArc(p,m.pos,this.attackDir,100,1.55)).sort((a,b)=>distance(p,a.pos)-distance(p,b.pos))[0];if(target)this.attackDir=toward(p,target.pos);}
+ this.direction=getDir(this.attackDir.x,this.attackDir.y);this.attackResolve=this.sim+100;this.hooks.change();}else this.warn(this.s.attributes.durability===0?'Espada quebrada. Volte ao mercado.':'Sem stamina. Recue um instante.');}
+ if(this.attackResolve&&this.sim>=this.attackResolve){this.attackResolve=0;if(forest)this.hit();}
+ if(this.paused)return;
+ if(this.sim<this.dodgeUntil){p.x+=this.dodgeDir.x*320*dt;p.y+=this.dodgeDir.y*320*dt;}else if(moving){const speed=this.sim-this.attacked<260?64:148;p.x+=i.x*speed*dt;p.y+=i.y*speed*dt;}
+ this.constrain(p);if(forest&&this.sim-this.lastSpend>500)regenerate(this.s,dt);
+ let pose:Pose=this.sim<this.hurtUntil?'hurt':this.sim<this.dodgeUntil?'dodge':this.sim-this.attacked<280?'attack':moving?'walk':'idle';
+ this.player.setPosition(p.x,p.y).setDepth(p.y).setTexture(texture(this,'player-'+JSON.stringify(this.s.appearance),this.s.appearance,this.direction,pose,Math.floor(this.sim/125)%4));if(pose==='dodge')this.player.setAlpha(.72);else this.player.setAlpha(1);
+ this.fx.clear();if(this.sim-this.attacked<230){const a=Math.atan2(this.attackDir.y,this.attackDir.x),r=63;this.fx.lineStyle(7,0xc4e4ea,.65).beginPath().arc(p.x,p.y-22,r,a-1.05,a+1.05,false).strokePath();this.fx.lineStyle(2,0xfff2cb,.95).beginPath().arc(p.x,p.y-22,r+4,a-1.02,a+1.02,false).strokePath();}if(pose==='dodge'){this.fx.fillStyle(0x9cbdd5,.16).fillEllipse(p.x-this.dodgeDir.x*25,p.y-32-this.dodgeDir.y*25,35,70);}
+ for(const m of [...this.mobs]){this.mobTick(m,dt);if(this.paused||this.s.zone!=='forest')return;}
+ this.portals.forEach(g=>g.draw(this.sim));for(const n of this.npcs)n.sprite.setTexture(texture(this,n.key,n.look,'down','idle',Math.floor(this.sim/250)%4));
+ this.nodes.forEach(n=>{n.setAlpha(.85+.15*Math.sin(this.sim/255));});
+ if(forest&&this.s.portal&&!this.s.portal.encounter&&!this.pendingEncounter&&distance(p,MAPS.forest.encounter)<145){this.pendingEncounter=true;this.hooks.encounter();return;}
+ const near=this.nearest();this.mark.clear();if(near){this.mark.lineStyle(2,0xc2e8f2,.8).strokeEllipse(near.x,near.y,46+Math.sin(this.sim/200)*5,18);}
+ const hint=near?'◇ '+(near.kind==='node'?'Coletar: ':'')+near.label:forest?'Explore a trilha · retorne pelo portal':this.s.zone==='room'?'Cama, aluguel ou saída para a guilda':this.s.zone==='guild'?'Fale com Maya para receber um contrato':'Negocie no balcão ou volte ao quarto';
+ if(hint!==this.lastHint){document.getElementById('hint')!.textContent=hint;this.lastHint=hint;}
+ if(i.interact){if(near){if(near.kind==='node'){const lv=this.s.attributes.level;if(collect(this.s,near.id,near.type!)){this.nodes.get(near.id)?.destroy();this.nodes.delete(near.id);this.anchors=this.anchors.filter(a=>a.id!==near.id);this.hooks.change();this.hooks.loot(near.type!);if(this.s.attributes.level>lv)this.hooks.level();}}else this.hooks.interact(near);}else this.warn('Aproxime-se de um ponto marcado.');}
+ if(this.sim-this.syncAt>250){this.syncAt=this.sim;this.hooks.change();}
+ }
+ warn(s:string){if(this.sim-this.toastAt>850||this.toastAt===0){this.toastAt=this.sim;this.hooks.toast(s);}}
 }

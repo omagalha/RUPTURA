@@ -1,0 +1,19 @@
+import {describe,it,expect} from 'vitest';
+import * as r from '../src/core/rules';
+const portal=()=>{const s=r.createSave('Teste');r.moveZone(s,'guild');r.acceptContract(s,'f_botanica');r.startPortal(s);return s;};
+describe('caçador e combate',()=>{
+ it('começa pobre e sem bônus',()=>{const s=r.createSave('Caçador');expect(s.attributes).toEqual({level:1,xp:0,hp:100,maxHp:100,stamina:100,cash:180,durability:30});expect(r.rentBalance(s)).toBe(260);});
+ it('custos, desgaste e regeneração',()=>{const s=portal();expect(r.attackCost(s)).toBe(true);expect(s.attributes.stamina).toBe(84);r.wear(s);expect(s.attributes.durability).toBe(29);r.regenerate(s,1);expect(s.attributes.stamina).toBe(100);s.attributes.durability=0;expect(r.attackCost(s)).toBe(false);});
+ it('esquiva exige stamina',()=>{const s=portal();for(let i=0;i<4;i++)expect(r.dodgeCost(s)).toBe(true);expect(r.dodgeCost(s)).toBe(false);});
+ it('xp lento e subida de nível',()=>{const s=portal();expect(r.gainXP(s,99)).toBe(0);expect(r.gainXP(s,1)).toBe(1);expect(s.attributes.level).toBe(2);});
+});
+describe('ciclo',()=>{
+ it('não duplica coleta nem recompensa; vende e paga aluguel',()=>{const s=portal();expect(r.collect(s,'h1','forest_herb')).toBe(true);expect(r.collect(s,'h1','forest_herb')).toBe(false);r.collect(s,'h2','forest_herb');expect(r.exitPortal(s)?.reward).toBe(95);expect(r.exitPortal(s)).toBeNull();expect(r.sellAll(s)).toBe(50);expect(s.attributes.cash).toBe(325);expect(r.payRent(s)).toBe(true);expect(r.payRent(s)).toBe(false);expect(s.attributes.cash).toBe(65);});
+ it('contrato não cumprido não paga',()=>{const s=portal();expect(r.exitPortal(s)?.reward).toBe(0);});
+ it('resgate perde parte do saque e dia, não apaga personagem',()=>{const s=portal();r.collect(s,'h1','forest_herb');r.collect(s,'h2','forest_herb');r.dealDamage(s,100);expect(r.exitPortal(s,true)?.lost).toBe(1);expect(s.day).toBe(2);expect(s.inventory.forest_herb).toBe(1);expect(s.attributes.hp).toBe(55);});
+ it('noah escolhas persistem',()=>{for(const c of ['help','alone'] as const){const s=portal();expect(r.chooseNoah(s,c)).toBe(true);expect(r.chooseNoah(s,c==='help'?'alone':'help')).toBe(false);expect(r.deserialize(r.serialize(s))?.choices.noah).toBe(c);}});
+ it('compra/conserto/pocao e limites',()=>{const s=portal();expect(r.repair(s)).toBe(true);expect(s.attributes.durability).toBe(50);expect(r.buyPotion(s)).toBe(true);expect(r.usePotion(s)).toBe(false);r.dealDamage(s,70);expect(r.usePotion(s)).toBe(true);expect(s.attributes.hp).toBe(80);expect(r.buySword(s)).toBe(false);});
+ it('save inválido e versão não suportada',()=>{expect(r.deserialize('{')).toBeNull();expect(r.deserialize('{"version":2}')).toBeNull();expect(r.deserialize(r.serialize(portal()))?.portal?.enemies.g1.hp).toBe(40);});
+});
+import {withinArc,evadeHit} from '../src/core/combat';
+it('arco de ataque não acerta atrás nem fora do alcance',()=>{expect(withinArc({x:0,y:0},{x:60,y:0},{x:1,y:0})).toBe(true);expect(withinArc({x:0,y:0},{x:-60,y:0},{x:1,y:0})).toBe(false);expect(withinArc({x:0,y:0},{x:100,y:0},{x:1,y:0})).toBe(false);expect(evadeHit({x:0,y:0},{x:20,y:0},50,true)).toBe(true);});

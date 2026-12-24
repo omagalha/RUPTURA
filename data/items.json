@@ -1,0 +1,8 @@
+[
+ {"id":"old_sword","name":"Espada velha alugada","kind":"weapon","value":0,"damage":14,"rarity":"comum"},
+ {"id":"iron_sword","name":"Espada de ferro","kind":"weapon","value":520,"damage":22,"rarity":"comum"},
+ {"id":"goblin_fang","name":"Presa de goblin","kind":"loot","value":35,"rarity":"comum"},
+ {"id":"forest_herb","name":"Erva do portal","kind":"loot","value":25,"rarity":"comum"},
+ {"id":"raw_crystal","name":"Cristal bruto","kind":"loot","value":40,"rarity":"incomum"},
+ {"id":"small_potion","name":"Poção pequena","kind":"consumable","value":120,"healing":50,"rarity":"comum"}
+]
