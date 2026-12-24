@@ -17,7 +17,7 @@ export function drawHunter(c:C,a:Appearance,dir:Direction='down',pose:Pose='idle
  if(dodge){c.rotate(.24);c.scale(1,.88);}
  const monster=kind!=='human',warrior=kind==='warrior';
  const skin=monster?(warrior?'#7d9c5c':'#86b06e'):SKINS[a.skin]||SKINS[0];
- const shirt=monster?'#6b543c':a.shirtColor;
+ const shirt=monster?(weapon==='wary'?'#46606b':weapon==='thrower'?'#8a4a35':'#6b543c'):a.shirtColor;
  const torso=a.body===1?12.5:14;
  if(warrior)c.scale(1.14,1.06);
  // sombra simples
@@ -63,6 +63,8 @@ export function drawHunter(c:C,a:Appearance,dir:Direction='down',pose:Pose='idle
    if(weapon==='old_sword'){oval(c,handX+4,handY+6,2.4,4,'#a86a3c');oval(c,tipX-2,tipY-7,1.8,3.4,'#96592f');}
    line(c,[[handX-6,handY-4],[handX+8,handY-6]],'#5d4a38',4);
    path(c,[[handX-1.5,handY-3],[handX+3.5,handY-3.5],[handX+4,handY+5],[handX-1,handY+5]],'#6e4f33');
+ }else if(monster&&weapon==='thrower'){
+   oval(c,handX+3,handY-7,7.5,7,'#9b8f7c',INK);
  }else if(monster){
    line(c,[[handX,handY+3],[handX+6,handY-26]],'#6e4f33',7);
    path(c,[[handX+2,handY-14],[handX+14,handY-31],[handX+9,handY-37],[handX-2,handY-25]],'#9aa08c');
@@ -98,6 +100,8 @@ export function drawHunter(c:C,a:Appearance,dir:Direction='down',pose:Pose='idle
   [[-15,-76],[-18,-87],[-8,-92],[8,-92],[16,-87],[17,-76],[9,-84],[-11,-84]]
  ];
  path(c,back?[[-16,-68],[-18,-88],[-8,-96],[9,-96],[18,-87],[16,-68],[7,-60],[-9,-61]]:hairs[a.hair%6],hc);
+ if(monster&&weapon==='wary')path(c,[[-17,-80],[-12,-96],[0,-101],[12,-96],[17,-80],[8,-88],[-8,-88]],'#46606b');
+ if(monster&&weapon==='thrower')path(c,[[-16,-86],[16,-86],[16,-80],[-16,-80]],'#8a4a35');
  if(monster&&warrior)path(c,[[-19,-86],[-15,-97],[0,-102],[15,-97],[19,-86],[10,-88],[0,-93],[-10,-88]],'#5d6d72');
  if(pose==='hurt'){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(255,84,64,.42)';c.fillRect(-46,-104,92,108);}
  c.restore();
@@ -107,4 +111,4 @@ export function texture(scene:Phaser.Scene,key:string,a:Appearance,dir:Direction
  const id=key+'-'+dir+'-'+pose+'-'+frame+'-'+armed+'-'+weapon;if(!scene.textures.exists(id)){const cv=scene.textures.createCanvas(id,100,106)!;drawHunter(cv.context,a,dir,pose,frame,kind,armed,weapon);cv.refresh();}return id;
 }
 
-export function itemIcon(id:string){const cv=document.createElement('canvas');cv.width=80;cv.height=80;const c=cv.getContext('2d')!;c.scale(1.6,1.6);if(id==='forest_herb'){for(const [x,y] of [[12,19],[24,8],[36,19]]){line(c,[[25,45],[x,y]],'#5d8a4c',3);oval(c,x,y,7,11,'#6fa35c',INK);line(c,[[x,y-7],[x,y+7]],'#a8cc8f',1.6);}oval(c,24,8,4,4,'#ffd23f',INK);}else if(id==='raw_crystal'){path(c,[[6,42],[8,21],[21,13],[27,3],[38,14],[44,36],[28,47]],'#8a65ff');path(c,[[27,3],[38,14],[30,38],[19,26]],'#c4a8ff');}else if(id==='small_potion'){path(c,[[19,5],[31,5],[31,17],[38,27],[38,42],[12,42],[12,27],[19,17]],'#cfe3ea');path(c,[[15,28],[35,28],[35,39],[15,39]],'#d84a6b');line(c,[[18,8],[32,8]],'#c99a5b',5);}else{path(c,[[9,9],[26,6],[39,12],[35,27],[22,45],[23,27],[13,20]],'#e8dcc0');}return cv;}
+export function itemIcon(id:string){const cv=document.createElement('canvas');cv.width=80;cv.height=80;const c=cv.getContext('2d')!;c.scale(1.6,1.6);if(id==='forest_herb'){for(const [x,y] of [[12,19],[24,8],[36,19]]){line(c,[[25,45],[x,y]],'#5d8a4c',3);oval(c,x,y,7,11,'#6fa35c',INK);line(c,[[x,y-7],[x,y+7]],'#a8cc8f',1.6);}oval(c,24,8,4,4,'#ffd23f',INK);}else if(id==='raw_crystal'){path(c,[[6,42],[8,21],[21,13],[27,3],[38,14],[44,36],[28,47]],'#8a65ff');path(c,[[27,3],[38,14],[30,38],[19,26]],'#c4a8ff');}else if(id==='hunter_pack'){path(c,[[10,15],[40,15],[43,44],[7,44]],'#8a6238');oval(c,25,13,16,6,'#a1764a',INK);path(c,[[17,27],[33,27],[33,38],[17,38]],'#7a5230');}else if(id==='small_potion'){path(c,[[19,5],[31,5],[31,17],[38,27],[38,42],[12,42],[12,27],[19,17]],'#cfe3ea');path(c,[[15,28],[35,28],[35,39],[15,39]],'#d84a6b');line(c,[[18,8],[32,8]],'#c99a5b',5);}else{path(c,[[9,9],[26,6],[39,12],[35,27],[22,45],[23,27],[13,20]],'#e8dcc0');}return cv;}

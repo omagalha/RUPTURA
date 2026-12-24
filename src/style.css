@@ -135,3 +135,6 @@ body{touch-action:manipulation}
 .panel label{color:#cfc6b4;font-weight:800}
 #name{color:#fff}
 .creator .creation-hero canvas{width:126px;height:134px}
+
+/* v0.4: dano avisa pelas bordas, sem esconder a luta */
+#hurt{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;box-shadow:inset 0 0 70px 18px #d2331f}

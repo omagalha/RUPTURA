@@ -32,6 +32,7 @@ with sync_playwright() as p:
    tx=cx+dx/d*box['width']*.41;ty=cy+dy/d*box['height']*.41
    touch('touchStart',[{'x':cx,'y':cy,'id':1}]);touch('touchMove',[{'x':tx,'y':ty,'id':1}]);page.wait_for_timeout(duration*1000);touch('touchEnd',[]);page.wait_for_timeout(275)
   raise RuntimeError(f'Move stalled: current {pos()} target {(x,y)}')
+ def zone_now():return page.locator('#game').get_attribute('data-zone')
  def interact(x,y):
   if not move(x,y):raise RuntimeError('unexpected overlay '+page.locator('#overlay').inner_text())
   btn('Interagir')
@@ -47,8 +48,8 @@ with sync_playwright() as p:
   interact(440,817);log(('coleta1',state()['portal']['collected']))
   # Move to common goblin area and strike. Real touch input has no game-state injection.
   move(292,735,36);shot('09-combate')
-  for k in range(6):
-   btn('Ataque');page.wait_for_timeout(300)
+  for k in range(14):
+   btn('Ataque');page.wait_for_timeout(220)
    if 'g1' in state()['portal']['kills']:break
   log(('combate',state()['portal']['kills'],state()['attributes']))
   assert 'g1' in state()['portal']['kills'],'O teste de combate não derrotou o goblin.'
@@ -63,13 +64,23 @@ with sync_playwright() as p:
   btn('Esquiva');page.wait_for_timeout(350)
   interact(345,927);shot('14-saida');btn('Sair do portal');shot('15-resultado');btn('Ir ao mercado');zone('market')
   interact(195,254);shot('16-mercado');btn('Vender todo o saque');shot('17-venda')
-  # repair if there is sufficient money remaining for rent
-  if state()['attributes']['cash']>=300:btn('Consertar espada')
   btn('Sair do balcão')
   interact(315,350);shot('18-noah-mercado');btn('Até logo')
-  interact(305,520);zone('room');interact(290,220);shot('19-antes-aluguel')
-  btn('Pagar R$ 260');shot('20-aluguel-quitado');assert state()['rent']['paid']==260,state()
-  btn('Continuar jogando');page.reload();page.wait_for_timeout(900);zone('room');shot('21-reaberto');s=state();assert s['rent']['paid']==260 and s['choices']['noah']==CHOICE
+  # Uma incursão não paga o aluguel: descansa e faz outra, agora com selva sorteada.
+  for n in range(2,6):
+   interact(305,520);zone('room');interact(290,220);shot('19-aluguel-dia-'+str(state()['day']))
+   if page.get_by_role('button',name='Pagar R$ 360').is_enabled():break
+   btn('Voltar');interact(95,265);btn('Dormir até amanhã');interact(195,520);zone('guild')
+   move(220,335);interact(220,225);btn('Ervas para a guilda');btn('Voltar à guilda');interact(325,395);btn('Atravessar o portal');zone('forest')
+   L=state()['portal']['layout'];herbs=sorted([h for h in L['nodes'] if h['type']=='forest_herb' and h['y']>400],key=lambda h:-h['y'])[:2];log(('incursao',n,'inimigos',[(e['style'],e['x'],e['y']) for e in L['enemies']]))
+   for h in herbs:
+    if zone_now()!='forest':break
+    interact(h['x'],h['y'])
+   shot('incursao-'+str(n));log(('ervas',state()['portal'] and state()['portal']['collected'],'hp',state()['attributes']['hp']))
+   if zone_now()=='forest':interact(345,927);btn('Sair do portal')
+   btn('Ir ao mercado');zone('market');interact(195,254);btn('Vender todo o saque');btn('Sair do balcão');log(('saldo',state()['attributes']['cash'],'dia',state()['day']))
+  btn('Pagar R$ 360');shot('20-aluguel-quitado');assert state()['rent']['paid']==360,state()
+  btn('Continuar jogando');page.reload();page.wait_for_timeout(900);zone('room');shot('21-reaberto');s=state();assert s['rent']['paid']==360 and s['choices']['noah']==CHOICE
   log(('PASS',s['day'],s['attributes'],s['choices'],s['rent'],s['appearance'],errors))
   assert not errors
  except Exception as e:

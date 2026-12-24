@@ -1,5 +1,5 @@
 [
- {"id":"f_botanica","rank":"F","name":"Ervas para a guilda","description":"Recolha 2 ervas da selva. Evite combates desnecessários.","target":"forest_herb","count":2,"reward":95,"xp":20},
- {"id":"f_limpeza","rank":"F","name":"Limpeza de perímetro","description":"Elimine 2 goblins comuns. O guerreiro não faz parte da missão.","target":"goblin","count":2,"reward":150,"xp":28},
- {"id":"f_cristal","rank":"F","name":"Cristal da anomalia","description":"Recolha 1 cristal bruto na clareira ao norte.","target":"raw_crystal","count":1,"reward":125,"xp":24}
+ {"id":"f_botanica","rank":"F","name":"Ervas para a guilda","description":"Recolha 2 ervas da selva. Evite combates desnecessários.","target":"forest_herb","count":2,"reward":80,"xp":20},
+ {"id":"f_limpeza","rank":"F","name":"Limpeza de perímetro","description":"Elimine 2 goblins comuns. O guerreiro não faz parte da missão.","target":"goblin","count":2,"reward":120,"xp":28},
+ {"id":"f_cristal","rank":"F","name":"Cristal da anomalia","description":"Recolha 1 cristal bruto na clareira ao norte.","target":"raw_crystal","count":1,"reward":100,"xp":24}
 ]

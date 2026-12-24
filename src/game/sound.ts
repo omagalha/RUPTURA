@@ -70,6 +70,7 @@ class Sound {
     this.noise(0.09, 0.22, 500);
     this.tone({ f: 190 + step * 40, f2: 70, t: 'square', d: 0.1, g: 0.12 });
   }
+  perfect() { this.tone({ f: 880, f2: 1760, t: 'triangle', d: 0.16, g: 0.15 }); this.tone({ f: 1318, t: 'sine', d: 0.3, g: 0.1, delay: 0.06 }); }
   blocked() { this.tone({ f: 1250, f2: 900, t: 'square', d: 0.12, g: 0.08 }); this.noise(0.06, 0.08, 2600); }
   hurt() { this.tone({ f: 220, f2: 90, t: 'sawtooth', d: 0.18, g: 0.16 }); }
   dodge() { this.noise(0.16, 0.07, 700); }
