@@ -3,6 +3,16 @@ Vertical slice de ação RPG 2D para celular, no universo de Thales Magalhães. 
 ## Jogar
 Crie um caçador. Interaja com Maya na guilda, escolha um contrato F, atravesse o portal, colete/combata, escolha como reagir a Noah, fuja do Guerreiro, venda o saque e pague o aluguel no quarto. O aluguel vence de novo a cada 7 dias. O progresso é gravado automaticamente neste navegador.
 
+## v0.4.1 — o combate cobra atenção
+`python tests/e2e_combat.py` mede o combate na build com um robô (`?qa` expõe a cena só para esse teste).
+- Cada golpe é um toque; segurar não repete. Goblin que já armou o ataque não é interrompido.
+- Esquiva perfeita (no último instante): câmera lenta curta, devolve stamina e abre contra-ataque de 2,5x que fura o escudo.
+- Três goblins: bruto, cauteloso (capuz azul, recua) e arremessador (faixa vermelha; a pedra pode ser quebrada com a espada).
+- Guerreiro baixa a guarda depois de errar (seta amarela).
+- Narração da série em quatro momentos (`public/voz`), com legenda sincronizada em `src/game/voice.ts`.
+- Incursões sorteadas por seed a partir da segunda, com mochila perdida ocasional.
+- Economia: aluguel R$ 360, recompensas menores, cada incursão consome um dia, atraso retém metade das recompensas.
+
 ## v0.3.0 — direção visual da série
 - Personagens redesenhados na gramática da série animada: contorno escuro grosso, cores chapadas, rosto redondo, olhos pequenos pretos, sobrancelhas expressivas, mochila com rolo, calça cargo e tênis. Noah de camiseta marrom, como na referência oficial nível 1; espada velha enferrujada apontada para baixo em repouso.
 - Cenários quentes e chapados: parede bege, piso de madeira, placas pretas com texto amarelo; selva verde profunda com trilha de terra e cristal roxo do portal.
