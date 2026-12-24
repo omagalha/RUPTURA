@@ -1,0 +1,8 @@
+import Phaser from 'phaser';
+import './style.css';
+import {World} from './game/World';
+document.querySelector('#app')!.innerHTML=`<div id="shell"><header id="hud"><div class="top"><span class="brand">RUPTURA</span><span class="muted">DIA 1 · NÍVEL 1</span><span class="cash">R$ 180</span></div><div class="bars"><div class="stat"><label>HP <b>100</b></label><div class="meter"><i style="width:100%"></i></div></div><div class="stat"><label>ST <b>100</b></label><div class="meter"><i style="width:100%"></i></div></div><div class="stat"><label>XP <b>0</b></label><div class="meter"><i style="width:0%"></i></div></div></div><div class="top muted"><span>Espada velha · 30/100</span><span>Rank F</span></div></header><section id="game"><div id="location">Quarto</div><div id="hint">Use o controle para andar.</div></section><nav id="controls"><div id="joystick" aria-label="Joystick"><div id="knob"></div></div><div class="actions"><button id="interact"><span>◇</span> Interagir</button><button id="dodge"><span>»</span>Esquiva</button><button id="attack"><span>⚔</span>Ataque</button></div></nav><div id="overlay"></div></div>`;
+const el=document.getElementById('game')!;
+const game=new Phaser.Game({type:Phaser.AUTO,parent:el,width:390,height:Math.round(el.clientHeight*390/el.clientWidth),backgroundColor:'#253746',pixelArt:false,antialias:true,scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[World],fps:{target:60},input:{activePointers:3}});
+if(import.meta.env.PROD&&'serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(console.warn));
+window.addEventListener('resize',()=>{game.scale.resize(390,Math.round(el.clientHeight*390/el.clientWidth));});
