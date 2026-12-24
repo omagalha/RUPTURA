@@ -47,7 +47,7 @@ with sync_playwright() as p:
   interact(325,395);btn('Atravessar o portal');zone('forest');shot('08-portal')
   interact(440,817);log(('coleta1',state()['portal']['collected']))
   # Move to common goblin area and strike. Real touch input has no game-state injection.
-  move(292,735,36);shot('09-combate')
+  move(285,722,36);shot('09-combate')
   for k in range(14):
    btn('Ataque');page.wait_for_timeout(220)
    if 'g1' in state()['portal']['kills']:break

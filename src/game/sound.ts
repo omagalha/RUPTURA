@@ -6,6 +6,7 @@ class Sound {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   enabled = true;
+  onMute = () => {};
   constructor() {
     try { this.enabled = localStorage.getItem(KEY) !== 'off'; } catch { /* sem storage */ }
     const unlock = () => this.ensure();
@@ -24,7 +25,7 @@ class Sound {
   toggle() {
     this.enabled = !this.enabled;
     try { localStorage.setItem(KEY, this.enabled ? 'on' : 'off'); } catch { /* ok */ }
-    if (this.enabled) { this.ensure(); this.ui(); }
+    if (this.enabled) { this.ensure(); this.ui(); } else this.onMute();
     return this.enabled;
   }
   private tone({ f, f2, t = 'sine', d, g = 0.2, delay = 0 }: Tone) {
@@ -64,6 +65,37 @@ class Sound {
     src.connect(filter).connect(gain).connect(this.master);
     src.start(t0);
   }
+  private voices = new Map<string, Promise<AudioBuffer | null>>();
+  private speaking: AudioBufferSourceNode | null = null;
+  loadVoice(name: string) {
+    this.ensure();
+    const ctx = this.ctx;
+    if (!ctx) return Promise.resolve(null);
+    let p = this.voices.get(name);
+    if (!p) {
+      p = fetch(import.meta.env.BASE_URL + 'voz/' + name + '.mp3')
+        .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+        .then(b => ctx.decodeAudioData(b))
+        .catch(() => { this.voices.delete(name); return null; });
+      this.voices.set(name, p);
+    }
+    return p;
+  }
+  // Toca a fala e baixa os efeitos enquanto ela dura. Devolve a duração, ou 0 se não tocou.
+  async playVoice(name: string, stillWanted: () => boolean) {
+    const buffer = await this.loadVoice(name);
+    if (!buffer || !this.ctx || !this.master || !this.enabled || !stillWanted()) return 0;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(this.ctx.destination);
+    this.master.gain.setTargetAtTime(0.2, this.ctx.currentTime, 0.05);
+    src.onended = () => { if (this.speaking === src) { this.speaking = null; this.unduck(); } };
+    this.speaking = src;
+    src.start();
+    return buffer.duration;
+  }
+  stopVoice() { const s = this.speaking; this.speaking = null; if (s) { try { s.stop(); } catch { /* já parou */ } this.unduck(); } }
+  private unduck() { if (this.ctx && this.master) this.master.gain.setTargetAtTime(0.5, this.ctx.currentTime, 0.12); }
   ui() { this.tone({ f: 660, f2: 880, t: 'triangle', d: 0.07, g: 0.08 }); }
   swing(step = 0) { this.noise(0.12, 0.1 + step * 0.03, 900 + step * 350); }
   hit(step = 0) {

@@ -4,6 +4,7 @@ import {Save,MAPS,enemy,item,createSave,attackCost,dodgeCost,regenerate,weaponDa
 import type {Style} from '../core/layout';
 import {Point,distance,toward,withinArc,evadeHit,shieldDamage,comboMultiplier,comboKnockback,isPerfectDodge,COUNTER_MULT,COUNTER_WINDOW} from '../core/combat';
 import {sound,vibrate} from './sound';
+import {voice} from './voice';
 import {texture} from './art';
 import {Controls} from './input';
 import {mapTexture,treeTexture,nodeTexture,portalEffect} from './scenery';
@@ -28,7 +29,7 @@ export class World extends Phaser.Scene {
  setSave(s:Save){this.s=s;this.loadZone();}
  loadZone(){
  if(!this.controls)return;
- this.children.removeAll(true);this.anchors=[];this.mobs=[];this.nodes.clear();this.npcs=[];this.portals=[];this.sim=0;this.rocks=[];this.attackBuffer=-1;this.dodgeStart=-9999;this.counterUntil=0;this.slowUntil=0;this.nextStrike=0;this.attacked=-1000;this.attackedAt=-9999;this.combo=0;this.lungeUntil=0;this.particles=[];this.motes=[];this.attackResolve=0;this.dodgeUntil=0;this.lastSpend=-1000;this.hurtUntil=0;this.hitstop=0;this.syncAt=0;this.pendingEncounter=false;this.encounterCooldown=0;this.lastHint='';this.controls.clear();
+ this.children.removeAll(true);this.anchors=[];this.mobs=[];this.nodes.clear();this.npcs=[];this.portals=[];this.sim=0;this.rocks=[];this.attackBuffer=-1;this.dodgeStart=-9999;this.counterUntil=0;this.slowUntil=0;this.nextStrike=0;this.attacked=-1000;this.attackedAt=-9999;this.combo=0;this.lungeUntil=0;this.particles=[];this.motes=[];this.attackResolve=0;this.dodgeUntil=0;this.lastSpend=-1000;this.hurtUntil=0;this.hitstop=0;this.syncAt=0;this.pendingEncounter=false;this.encounterCooldown=this.s.zone==='forest'?2500:0;this.lastHint='';this.controls.clear();
  const m=MAPS[this.s.zone];this.add.image(0,0,mapTexture(this,this.s.zone,this.s.rent.paid>=this.s.rent.amount)).setOrigin(0).setDepth(-100);
  this.anchors=m.anchors.map(a=>({...a}));
  const npc=(key:string,a:Appearance,x:number,y:number,dir:Direction='down')=>{const sprite=this.add.sprite(x,y,texture(this,key,a,dir,'idle',0,'human',key==='noah')).setOrigin(.5,.91).setScale(.8).setDepth(y);this.npcs.push({sprite,look:a,key});};
@@ -57,7 +58,7 @@ export class World extends Phaser.Scene {
  spawnWarrior(help:boolean){const p=this.s.portal;if(!p||p.kills.includes('warrior')||this.mobs.some(m=>m.id==='warrior'))return;const x=345,y=260;this.spawnMob('warrior','goblin_warrior',x,y,enemy('goblin_warrior').hp,{x,y});const mob=this.mobs.at(-1)!;if(help){mob.state='recover';mob.until=this.sim+1400;this.float(this.s.position.x,this.s.position.y-66,'Noah escapou!','#b8e8d1');}else{mob.state='recover';mob.until=this.sim+750;}this.encounterCooldown=this.sim+900;this.cameras.main.shake(220,.007);sound.aggro();vibrate(80);}
  private revealEncounter(){
  if(this.s.choices.noah!==null){this.hooks.encounter();return;}
- this.setPaused(true);
+ this.setPaused(true);void voice.say('noah');
  const p=this.s.position,x=p.x+24,y=p.y-80;
  const running=this.add.sprite(x,y,texture(this,'noah',NOAH,'down','walk',0)).setOrigin(.5,.91).setScale(.84).setDepth(9500);
  const threat=this.add.sprite(p.x-10,y-85,texture(this,'goblin_warrior',goblinLook,'down','walk',0,'warrior')).setOrigin(.5,.91).setScale(1.12).setDepth(9499);
