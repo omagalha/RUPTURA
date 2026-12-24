@@ -51,6 +51,7 @@ with sync_playwright() as p:
    btn('Ataque');page.wait_for_timeout(300)
    if 'g1' in state()['portal']['kills']:break
   log(('combate',state()['portal']['kills'],state()['attributes']))
+  assert 'g1' in state()['portal']['kills'],'O teste de combate não derrotou o goblin.'
   # move toward second herb; if goblin survives, avoid him
   if page.locator('#overlay').evaluate("(el)=>el.classList.contains('open')"):raise RuntimeError('Unexpected overlay in combat')
   interact(214,570);log(('coleta2',state()['portal']['collected']))

@@ -26,3 +26,13 @@ Cinco pontos finais a corrigir:
 3. Brilho do portal encostava nos pés do jogador ao chegar → spawn mais ao norte e afastamento entre corpos aumentado.
 4. Retratos de busto ficaram suaves/escalados e mensagem de aluguel dizia “primeiro dia” mesmo em dias posteriores → canvas de retrato 2x, texto independente do dia.
 5. Validação do save precisava rejeitar atributos incompletos e inimigos inválidos; PWA precisava de ícones raster para instalação → validação ampliada, testes extras, ícones 192/512 gerados no build.
+
+## Rodada 4 — regressão das revisões, escolha sozinho
+Ciclo completo, aluguel pago e escolha salva; cenário centralizado, UI e retratos sem corte. Porém o jogador errou o goblin devido à orientação após a aproximação, gastando stamina sem acertar; a rota ainda pagou aluguel só com ervas (R$ 25 restantes). Corrigido: mira assistida apenas parado, para alvo próximo; movimento preserva o arco direcional. Escudo frontal do Guerreiro reduz dano. Também corrigido cartaz de aluguel que permaneceu "vencido" após quitação.
+## Teste adicional — derrota/resgate e persistência intermediária
+Navegador 390×844. Teclado D moveu 57 unidades. Coleta h1 e posição (303,643) sobreviveram à recarga dentro do portal. Coleta seguinte, decisão sozinho, derrota intencional: resgate dia 2, uma das duas ervas recuperada, 55 HP, escolha e saldo preservados. Venda, compra de poção de R$ 120, recuperação para 100 HP, descanso avançou para dia 3. Service worker controlava a página; recarga offline retomou o quarto, dia 3 e escolha. Cadência requestAnimationFrame ~60,6 fps no Chromium headless; não equivale à performance em iPhone real. Nenhum pageerror.
+
+## Rodada 5 — confirmação final do combate e ciclo
+Resultado: toque real em Chromium 390×844, personagem B tom 3/franja, dois itens coletados e goblin derrotado com 3 acertos e 3 desgaste, decisão ajudar, fuga, venda, reparo, R$ 260 de aluguel, R$ 60 restantes, HP 89, durabilidade 47, XP 50. Reabertura confirmou save, escolha e aparência; o cartaz mudou para QUITADO. Nenhum pageerror. Capturas de combate, Guerreiro, diálogo de Noah e quarto pós-save inspecionadas. Teste final exige explicitamente a derrota do goblin.
+`npm test`: 17 testes passam. `npm run build`: TypeScript + Vite + ícones/PWA passam.
+Limite: emulação Chromium, não hardware iOS/Safari físico; instalação iOS e FPS em aparelho real não verificados.

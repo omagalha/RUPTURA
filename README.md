@@ -20,3 +20,5 @@ npm run dev
 - `docs`: plano, decisões, relatórios de revisão e migração futura Godot.
 ## Teste navegador
 O script opcional `tests/e2e_mobile.py` usa Python + Playwright e Chromium para jogar a versão compilada em 390×844 via eventos touch CDP. Ex.: `python tests/e2e_mobile.py r1 help`. Instale Playwright/Chromium no ambiente de QA (não é dependência do jogo). Opcional `CHROMIUM_PATH` para binário alternativo. Capturas em test-results/; não altera save por injeção nem usa cheats.
+
+O script `python tests/e2e_rescue.py rescue` testa teclado, save intermediário, derrota/resgate, poção, descanso e recarga offline. Capturas em test-results/.

@@ -12,12 +12,12 @@ function floor(c:C,w:number,h:number,tone='#52636a'){rect(c,0,0,w,h,tone);for(le
 function shadow(c:C,x:number,y:number,w:number,h:number){ellipse(c,x,y,w,h,'#0d1b2455');}
 function furniture(c:C,x:number,y:number,w:number,h:number,color='#765e48'){shadow(c,x+w/2,y+h+9,w*.57,10);rect(c,x,y,w,h+15,'#453b37','#25313b',4);rect(c,x,y,w,h,color,'#332f30',4);rect(c,x+4,y+4,w-8,6,'#ffffff22');}
 function door(c:C,x:number,y:number,name:string){rect(c,x-34,y-23,68,40,'#183548','#7b98a5',5);rect(c,x-24,y-17,48,29,'#2e596a');ln(c,[[x-14,y-3],[x+14,y-3]],'#a4d7dc',3);c.fillStyle='#d9eeef';c.font='bold 11px system-ui';c.textAlign='center';c.fillText(name,x,y+12);}
-function indoor(c:C,zone:Zone,w:number,h:number){floor(c,w,h);wall(c,w);
+function indoor(c:C,zone:Zone,w:number,h:number,paid=false){floor(c,w,h);wall(c,w);
  if(zone==='room'){
   rect(c,42,25,91,60,'#122437','#526777',3);rect(c,49,31,77,47,'#48677a');rect(c,50,32,76,22,'#7795a3');ln(c,[[88,31],[88,78]],'#b7c9c8',3);ln(c,[[49,55],[126,55]],'#b7c9c8',3);poly(c,[[50,80],[126,80],[185,184],[93,184]],'#d7e2c118');
   furniture(c,42,120,99,122);rect(c,48,125,87,111,'#8e9cb0','#34475c',6);rect(c,54,130,75,29,'#d5d2c5','#727e88',5);rect(c,51,162,81,70,'#576985','#293d53',4);ln(c,[[54,172],[129,172]],'#889bb4',3);ln(c,[[55,224],[129,224]],'#344a63',4);
   furniture(c,240,119,108,62);rect(c,252,124,40,30,'#203447','#162737',2);rect(c,256,128,32,22,'#627c8a');rect(c,299,135,34,25,'#ded2ae','#635c52',2);ln(c,[[304,142],[328,142]],'#a36356');ln(c,[[304,148],[328,148]],'#796c60');
-  rect(c,252,43,87,48,'#726354','#252f3a',3);rect(c,258,48,75,38,'#e0cca3');c.fillStyle='#855651';c.font='bold 11px system-ui';c.textAlign='center';c.fillText('ALUGUEL',295,66);c.font='10px system-ui';c.fillText('VENCIDO',295,79);
+  rect(c,252,43,87,48,'#726354','#252f3a',3);rect(c,258,48,75,38,'#e0cca3');c.fillStyle=paid?'#416955':'#855651';c.font='bold 11px system-ui';c.textAlign='center';c.fillText('ALUGUEL',295,66);c.font='10px system-ui';c.fillText(paid?'QUITADO':'VENCIDO',295,79);
   rect(c,102,287,186,148,'#344d62','#293d4c',8);for(let i=0;i<6;i++)rect(c,111+i*27,294,15,132,'#3d5770');rect(c,111,297,168,128,'#435c7033','#597587',5);
   furniture(c,27,387,48,49,'#5c5346');rect(c,33,393,36,36,'#705c4b','#403e3b');ln(c,[[33,393],[69,429]],'#98816c',3);
   door(c,195,532,'GUILDA');
@@ -58,7 +58,7 @@ function forest(c:C,w:number,h:number){const r=rng(71);rect(c,0,0,w,h,'#264c43')
  // northern clearing and broken ruin
  for(const [x,y] of [[90,165],[590,160],[567,765],[130,855]]){shadow(c,x,y,34,12);rect(c,x-28,y-20,56,25,'#5f7469','#273f3d',4);poly(c,[[x-28,y-20],[x-20,y-36],[x+25,y-30],[x+28,y-20]],'#839084','#42584d');grass(c,x-16,y-27,1.2,'#598669');}
 }
-export function mapTexture(scene:Phaser.Scene,zone:Zone){const key='map-'+zone;if(scene.textures.exists(key))return key;const m=MAPS[zone],t=scene.textures.createCanvas(key,m.width,m.height)!;if(zone==='forest')forest(t.context,m.width,m.height);else indoor(t.context,zone,m.width,m.height);t.refresh();return key;}
+export function mapTexture(scene:Phaser.Scene,zone:Zone,paid=false){const key='map-'+zone+(zone==='room'&&paid?'-paid':'');if(scene.textures.exists(key))return key;const m=MAPS[zone],t=scene.textures.createCanvas(key,m.width,m.height)!;if(zone==='forest')forest(t.context,m.width,m.height);else indoor(t.context,zone,m.width,m.height,paid);t.refresh();return key;}
 export function treeTexture(scene:Phaser.Scene,variant:number){const key='tree-'+variant;if(scene.textures.exists(key))return key;const t=scene.textures.createCanvas(key,138,170)!,c=t.context,r=rng(50+variant);
  shadow(c,69,157,35,9);poly(c,[[57,154],[61,75],[78,69],[82,154],[94,161],[76,158],[66,164],[43,161]],'#604d3b','#263c35');ln(c,[[65,149],[68,87]],'#9b7d54',6);
  for(let i=0;i<14;i++){const x=25+r()*88,y=28+r()*82;ellipse(c,x,y,24+r()*10,19+r()*7,['#1d413b','#295744','#366e50','#44805a'][i%4],'#234d3e');}

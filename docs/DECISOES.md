@@ -9,3 +9,4 @@
 - Noah: primeira escolha é permanente; diálogo e tempo de distração do Guerreiro mudam. Não há desfecho para Dante.
 - Save v1: JSON em localStorage; autosave periódico e em ações, incluindo posição, inimigos, coleta, contrato e decisão. Sem nuvem.
 - Arte original procedural por Canvas e Graphics; sem áudio nesta versão. Tela vertical, controles fora do mundo. Teclado WASD/setas, J/Espaço, K/Shift, E. Botão de poção e mochila.
+- Mira assistida para o inimigo mais próximo ao atacar parado (até 96 unidades); andando mantém arco frontal. O escudo azul reduz dano frontal do Guerreiro a 25%, exclusivamente nele. O combate continua dependente de alcance, antecipação e stamina.

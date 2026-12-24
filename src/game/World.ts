@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import {DEFAULT_LOOK,Direction,Pose,NOAH,MAYA,Appearance} from '../core/types';
 import {Save,MAPS,enemy,createSave,attackCost,dodgeCost,regenerate,weaponDamage,wear,dealDamage,kill,collect,contractProgress} from '../core/rules';
-import {Point,distance,toward,withinArc,evadeHit} from '../core/combat';
+import {Point,distance,toward,withinArc,evadeHit,shieldDamage} from '../core/combat';
 import {texture} from './art';
 import {Controls} from './input';
 import {mapTexture,treeTexture,nodeTexture,portalEffect} from './scenery';
@@ -22,7 +22,7 @@ export class World extends Phaser.Scene {
  loadZone(){
  if(!this.controls)return;
  this.children.removeAll(true);this.anchors=[];this.mobs=[];this.nodes.clear();this.npcs=[];this.portals=[];this.sim=0;this.attacked=-1000;this.attackResolve=0;this.dodgeUntil=0;this.lastSpend=-1000;this.hurtUntil=0;this.hitstop=0;this.syncAt=0;this.pendingEncounter=false;this.encounterCooldown=0;this.lastHint='';this.controls.clear();
- const m=MAPS[this.s.zone];this.add.image(0,0,mapTexture(this,this.s.zone)).setOrigin(0).setDepth(-100);
+ const m=MAPS[this.s.zone];this.add.image(0,0,mapTexture(this,this.s.zone,this.s.rent.paid>=this.s.rent.amount)).setOrigin(0).setDepth(-100);
  this.anchors=m.anchors.map(a=>({...a}));
  const npc=(key:string,a:Appearance,x:number,y:number,dir:Direction='down')=>{const sprite=this.add.sprite(x,y,texture(this,key,a,dir,'idle',0,'human',key==='noah')).setOrigin(.5,.91).setScale(.8).setDepth(y);this.npcs.push({sprite,look:a,key});};
  if(this.s.zone==='guild'){npc('maya',MAYA,220,151);npc('noah',NOAH,91,300);this.portals.push(portalEffect(this,325,359));}
@@ -62,8 +62,8 @@ export class World extends Phaser.Scene {
  }
  private block(p:Point,x1:number,y1:number,x2:number,y2:number){if(p.x>x1&&p.x<x2&&p.y>y1&&p.y<y2){const dd=[p.x-x1,x2-p.x,p.y-y1,y2-p.y];const min=dd.indexOf(Math.min(...dd));if(min===0)p.x=x1;else if(min===1)p.x=x2;else if(min===2)p.y=y1;else p.y=y2;}}
  private hit(){const p=this.s.position;const targets=this.mobs.filter(m=>withinArc(p,m.pos,this.attackDir,91,1.11));if(!targets.length)return;const damage=weaponDamage(this.s);wear(this.s);let levels=0;
- for(const m of targets){m.hp=Math.max(0,m.hp-damage);m.hurt=this.sim+180;const v=toward(p,m.pos);m.pos.x+=v.x*(m.type==='goblin_warrior'?6:21);m.pos.y+=v.y*(m.type==='goblin_warrior'?6:21);this.constrain(m.pos);if(m.type!=='goblin_warrior'){m.state='stun';m.until=this.sim+270;}
- this.float(m.pos.x,m.pos.y-58,'−'+damage,'#ffe4a5');this.s.portal!.enemies[m.id]={hp:m.hp,x:m.pos.x,y:m.pos.y};if(m.hp<=0){levels+=kill(this.s,m.id,m.type);this.float(m.pos.x,m.pos.y-35,'+'+enemy(m.type).xp+' XP','#a8e4f0');m.bar.destroy();this.tweens.add({targets:m.sprite,alpha:0,scaleX:m.sprite.scaleX*.7,scaleY:m.sprite.scaleY*.7,duration:250,onComplete:()=>m.sprite.destroy()});}}
+ for(const m of targets){const blocked=m.type==='goblin_warrior'&&withinArc(m.pos,p,dirVec[m.direction],100,1.2);const dealt=shieldDamage(damage,blocked);m.hp=Math.max(0,m.hp-dealt);m.hurt=this.sim+180;const v=toward(p,m.pos);m.pos.x+=v.x*(m.type==='goblin_warrior'?6:21);m.pos.y+=v.y*(m.type==='goblin_warrior'?6:21);this.constrain(m.pos);if(m.type!=='goblin_warrior'){m.state='stun';m.until=this.sim+270;}
+ this.float(m.pos.x,m.pos.y-58,blocked?'ESCUDO −'+dealt:'−'+dealt,blocked?'#a9d5ff':'#ffe4a5');this.s.portal!.enemies[m.id]={hp:m.hp,x:m.pos.x,y:m.pos.y};if(m.hp<=0){levels+=kill(this.s,m.id,m.type);this.float(m.pos.x,m.pos.y-35,'+'+enemy(m.type).xp+' XP','#a8e4f0');m.bar.destroy();this.tweens.add({targets:m.sprite,alpha:0,scaleX:m.sprite.scaleX*.7,scaleY:m.sprite.scaleY*.7,duration:250,onComplete:()=>m.sprite.destroy()});}}
  this.mobs=this.mobs.filter(m=>m.hp>0);this.hitstop=65;this.cameras.main.shake(85,.004);this.hooks.change();if(levels)this.hooks.level();
  }
  private mobTick(m:Mob,dt:number){const e=enemy(m.type),p=this.s.position,d=distance(p,m.pos),boss=m.type==='goblin_warrior';let moving=false;let pose:Pose='idle';
@@ -89,7 +89,7 @@ export class World extends Phaser.Scene {
  if(i.attack&&this.sim-this.attacked>420&&this.sim>=this.dodgeUntil){
  if(!forest||attackCost(this.s)){this.attacked=this.sim;this.lastSpend=this.sim;this.attackDir=moving?{x:i.x,y:i.y}:{...dirVec[this.direction]};
  // soft targeting only within the forward semicircle, not through enemies behind
- if(forest){const target=this.mobs.filter(m=>distance(m.pos,p)<100&&withinArc(p,m.pos,this.attackDir,100,1.55)).sort((a,b)=>distance(p,a.pos)-distance(p,b.pos))[0];if(target)this.attackDir=toward(p,target.pos);}
+ if(forest){const target=this.mobs.filter(m=>distance(m.pos,p)<96&&(!moving||withinArc(p,m.pos,this.attackDir,100,1.55))).sort((a,b)=>distance(p,a.pos)-distance(p,b.pos))[0];if(target)this.attackDir=toward(p,target.pos);}
  this.direction=getDir(this.attackDir.x,this.attackDir.y);this.attackResolve=this.sim+100;this.hooks.change();}else this.warn(this.s.attributes.durability===0?'Espada quebrada. Volte ao mercado.':'Sem stamina. Recue um instante.');}
  if(this.attackResolve&&this.sim>=this.attackResolve){this.attackResolve=0;if(forest)this.hit();}
  if(this.paused)return;
