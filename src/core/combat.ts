@@ -5,3 +5,8 @@ export function toward(a:Point,b:Point){const d=distance(a,b)||1;return {x:(b.x-
 export function evadeHit(player:Point,origin:Point,range:number,invulnerable:boolean){return invulnerable||distance(player,origin)>range;}
 
 export const shieldDamage=(damage:number,blocked:boolean)=>blocked?Math.max(1,Math.floor(damage*.25)):damage;
+
+// Combo de 3 golpes: o terceiro é o finalizador, com dano e empurrão maiores.
+// step 0,1,2 -> multiplicador. Fora do combo volta ao golpe base.
+export const comboMultiplier=(step:number)=>step>=2?1.5:step===1?1.15:1;
+export const comboKnockback=(step:number)=>step>=2?34:step===1?24:18;

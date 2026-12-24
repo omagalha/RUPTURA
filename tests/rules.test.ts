@@ -24,3 +24,38 @@ it('dormir restaura HP, avança dia e não apaga dívida',()=>{const s=r.createS
 import {shieldDamage} from '../src/core/combat';
 it('escudo do guerreiro reduz dano frontal, não dano pelas costas',()=>{expect(shieldDamage(14,true)).toBe(3);expect(shieldDamage(14,false)).toBe(14);});
 it('os outros dois contratos verificam alvo correto e pagam uma única vez',()=>{for(const c of ['f_limpeza','f_cristal']){const s=r.createSave('Teste');r.moveZone(s,'guild');expect(r.acceptContract(s,c)).toBe(true);r.startPortal(s);if(c==='f_limpeza'){r.kill(s,'g1','goblin');r.kill(s,'g2','goblin');}else r.collect(s,'c1','raw_crystal');const {contract,count}=r.contractProgress(s);expect(count).toBe(contract?.count);expect(r.exitPortal(s)?.reward).toBe(c==='f_limpeza'?150:125);expect(r.exitPortal(s)).toBeNull();}});
+
+import {comboMultiplier,comboKnockback} from '../src/core/combat';
+describe('v0.2 combo e aluguel semanal',()=>{
+ it('combo de 3 golpes culmina no finalizador',()=>{
+  expect(comboMultiplier(0)).toBe(1);
+  expect(comboMultiplier(1)).toBeCloseTo(1.15);
+  expect(comboMultiplier(2)).toBe(1.5);
+  expect(comboKnockback(2)).toBeGreaterThan(comboKnockback(0));
+  // goblin de 40 HP cai em 3 golpes de espada velha (14/16/21)
+  const hits=[0,1,2].map(step=>Math.round(14*comboMultiplier(step)));
+  expect(hits).toEqual([14,16,21]);
+  expect(hits.reduce((a,b)=>a+b,0)).toBeGreaterThanOrEqual(40);
+ });
+ it('aluguel quitado vence de novo 7 dias depois',()=>{
+  const s=r.createSave('Teste');s.attributes.cash=600;
+  expect(r.payRent(s)).toBe(true);
+  expect(r.rentBalance(s)).toBe(0);
+  expect(r.nextRentDay(s)).toBe(8);
+  for(let i=0;i<6;i++)r.sleep(s);
+  expect(s.day).toBe(7);
+  expect(r.rentBalance(s)).toBe(0);
+  r.sleep(s);
+  expect(s.day).toBe(8);
+  expect(r.rentBalance(s)).toBe(260);
+  expect(r.graceDays(s)).toBe(3);
+  expect(r.payRent(s)).toBe(true);
+  expect(r.nextRentDay(s)).toBe(15);
+ });
+ it('aluguel atrasado não renova sozinho ao dormir',()=>{
+  const s=r.createSave('Teste');
+  for(let i=0;i<9;i++)r.sleep(s);
+  expect(r.rentBalance(s)).toBe(260);
+  expect(r.graceDays(s)).toBe(0);
+ });
+});

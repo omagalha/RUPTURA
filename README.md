@@ -1,7 +1,14 @@
 # RUPTURA — O primeiro portal
 Vertical slice de ação RPG 2D para celular, no universo de Thales Magalhães. Phaser 3, TypeScript, Vite e PWA. Sem conta, backend nem API paga.
 ## Jogar
-Crie um caçador. Interaja com Maya na guilda, escolha um contrato F, atravesse o portal, colete/combata, escolha como reagir a Noah, fuja do Guerreiro, venda o saque e pague o aluguel no quarto. O progresso é gravado automaticamente neste navegador.
+Crie um caçador. Interaja com Maya na guilda, escolha um contrato F, atravesse o portal, colete/combata, escolha como reagir a Noah, fuja do Guerreiro, venda o saque e pague o aluguel no quarto. O aluguel vence de novo a cada 7 dias. O progresso é gravado automaticamente neste navegador.
+
+## v0.2.0 — peso de combate
+- Combo de 3 golpes: o terceiro é o finalizador (1,5x de dano, mais empurrão, hitstop e partículas). Atacar dá um passo à frente, então o golpe conecta.
+- Som 100% sintetizado via WebAudio (golpe, dano, coleta, moeda, portal, level up) — nenhum arquivo de áudio. Botão de som no HUD e na mochila.
+- Seta roxa com distância até o objetivo do contrato (ou até a saída, quando concluído), vaga-lumes do portal na selva e câmera com lookahead.
+- HUD e controles mais baixos: mais tela para o mundo. Identidade roxa do portal.
+- Aluguel semanal, opção de apagar o save e recomeçar (mochila) e vibração em golpes/dano onde o aparelho suporta.
 - Celular: joystick, ataque, esquiva, interação, mochila e poção.
 - Teclado: WASD/setas, J/Espaço (ataque), K/Shift (esquiva), E (interagir).
 - A tela não é um MMORPG; os dados ficam no dispositivo. Limpar armazenamento do navegador remove o save.

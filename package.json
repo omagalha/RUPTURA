@@ -1,1 +1,20 @@
-{"name":"ruptura","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"tsc --noEmit && vite build && node scripts/pwa.mjs","preview":"vite preview --host 0.0.0.0","test":"vitest run"},"dependencies":{"phaser":"3.90.0"},"devDependencies":{"typescript":"5.9.3","vite":"6.4.1","vitest":"3.2.4"}}
+{
+  "name": "ruptura",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build && node scripts/pwa.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "6.4.1",
+    "vitest": "3.2.4"
+  }
+}

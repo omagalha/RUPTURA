@@ -35,3 +35,43 @@ body{touch-action:manipulation}
 #scene-status #event canvas{width:43px;height:43px;object-fit:contain;flex:none}
 #scene-status #event strong{font-size:13px;line-height:1.15}
 #scene-status #event .eyebrow{font-size:10px;margin-bottom:1px}
+
+/* ===== v0.2 — identidade do portal + tela de jogo maior =====
+   HUD e controles mais baixos: o mundo ganha ~45px de altura no celular. */
+#hud{min-height:0;padding:6px 11px 7px;gap:3px;background:linear-gradient(180deg,#141033,#0e1c30);border-bottom:1px solid #4a3a7a}
+.brand{background:linear-gradient(90deg,#cdbbf8,#8a65ff 55%,#e6d9ff);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:14px}
+.hud-btns{display:flex;gap:6px}
+#bag,#potion,#sound{min-height:28px;padding:3px 9px;border-radius:8px;background:#241a45;border-color:#55448c;font-size:12px}
+#potion{color:#b7e1ce}
+.meter{height:7px;background:#0a0f1e;border:1px solid #2c3c58}
+.stat label{font-size:10.5px;margin-bottom:2px}
+#hpbar{background:linear-gradient(90deg,#3fae7c,#7fe0ae)}
+#stbar{background:linear-gradient(90deg,#d9a84e,#f2d38a)}
+#xpbar{background:linear-gradient(90deg,#7a5cff,#c4a8ff)}
+#scene-status{height:42px;min-height:42px;padding:3px 12px;background:#101a2e;border-bottom:1px solid #3a2f63}
+#scene-status #location{color:#b79aff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+#scene-status #objective{font-size:12.5px}
+#game{background:#14231f}
+#game::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(8,5,22,.42) 100%)}
+#controls{height:140px;padding:2px 14px 8px;background:linear-gradient(180deg,#131c33,#0a1122);border-top:1px solid #3a2f63}
+#controls #hint{min-height:18px;padding:2px 0;font-size:11.5px;color:#c9bdf2}
+#joystick{width:104px;height:104px;background:radial-gradient(circle,#2a2150,#141033 67%,#55448c 68%,#1a1440 70%);border-color:#55448c}
+#knob{width:47px;height:47px;background:radial-gradient(circle at 35% 30%,#8a7bd8,#463a7d);border-color:#b79aff}
+.actions{grid-template-columns:62px 78px;grid-template-rows:36px 68px;gap:6px}
+.actions #interact{width:128px;min-height:34px;border-color:#55448c;background:#241a45}
+.actions #attack{height:68px;border-radius:20px;border-color:#d9a84e;background:radial-gradient(circle at 50% 32%,#8a4a3a,#4a2438 72%);box-shadow:0 4px 14px rgba(217,168,78,.25)}
+.actions #dodge{height:60px;border-radius:18px;background:#1d3550;border-color:#3f6d96}
+.actions button.pressed,#bag:active,#potion:active,#sound:active{transform:scale(.93);filter:brightness(1.45)}
+.actions button{transition:transform .06s,filter .06s}
+.panel{background:linear-gradient(165deg,#241a4d,#142238 62%);border-color:#55448c}
+.panel button.primary{background:linear-gradient(90deg,#5b3df0,#326785);border-color:#9a7bff}
+#toast{border-color:#8a65ff;background:#1c1440f2}
+@media(max-height:700px){
+ #controls{height:126px}
+ .control-row #joystick{width:92px;height:92px}
+ .actions{grid-template-rows:32px 60px}
+ .actions #attack{height:60px}
+ .actions #dodge{height:54px}
+ #scene-status{height:38px;min-height:38px}
+ #hud{padding:5px 10px 6px}
+}

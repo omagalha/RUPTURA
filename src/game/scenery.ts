@@ -47,9 +47,10 @@ function forest(c:C,w:number,h:number){const r=rng(71);rect(c,0,0,w,h,'#264c43')
  // Winding path
  c.lineCap='round';c.lineJoin='round';const trail=[[345,1000],[345,860],[285,740],[355,625],[315,505],[380,384],[345,260],[340,50]];
  const curve=(clr:string,width:number)=>{c.beginPath();c.moveTo(trail[0][0],trail[0][1]);for(let j=1;j<trail.length-1;j++){const a=trail[j],b=trail[j+1];c.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2);}c.lineTo(340,50);c.strokeStyle=clr;c.lineWidth=width;c.stroke();};
- curve('#1c3a35',146);curve('#80785a',120);curve('#8b8364',99);curve('#95896955',65);
+ curve('#17322c',122);curve('#5f5a44',100);curve('#6d6750',82);curve('#7a735a55',52);
  for(let i=0;i<650;i++){const x=r()*w,y=r()*h,clr=i%3===0?'#67805a':i%3===1?'#9c9a7355':'#244d42';if(Math.abs(x-345)>73||i%5===0)grass(c,x,y,.5+r()*.65,clr);else ellipse(c,x,y,1+r()*3,1+r()*1.6,'#585f4e80');}
  for(let i=0;i<2100;i++){const x=r()*w,y=r()*h;ellipse(c,x,y,.55+r()*1.3,.45+r()*.8,i%2?'#d6d0a623':'#122e2b24');}
+ for(let i=0;i<260;i++){const y=r()*h,x=345+(r()-.5)*86;ellipse(c,x,y,1.5+r()*3.4,1+r()*2,i%3?'#57523f88':'#8b8468aa');if(i%4===0)grass(c,x+(r()-.5)*30,y,.45+r()*.4,'#5d7a52');}
  for(let i=0;i<70;i++){const x=r()*w,y=r()*h;if(Math.abs(x-345)<85)continue;const fern=['#6d9b70','#487e58','#92ad73'][i%3];ln(c,[[x,y],[x+2,y-15]],'#93a874',1.3);for(let j=0;j<4;j++){const yy=y-j*4;poly(c,[[x,yy],[x-10+j,yy-7],[x-2,yy-3],[x,yy-2]],fern);poly(c,[[x,yy],[x+10-j,yy-7],[x+2,yy-3],[x,yy-2]],fern);}}
  for(const [x,y,rx] of [[100,250,104],[510,440,127],[270,657,103],[580,815,91],[230,147,97]]){c.save();c.translate(x,y);c.scale(1,.64);const sun=c.createRadialGradient(0,0,4,0,0,rx);sun.addColorStop(0,'#dce9ae29');sun.addColorStop(1,'#dce9ae00');c.fillStyle=sun;c.fillRect(-rx,-rx,rx*2,rx*2);c.restore();}
  for(let i=0;i<41;i++){const x=r()*w,y=r()*h;if(Math.abs(x-345)<106)continue;shadow(c,x,y+8,15,5);poly(c,[[x-15,y],[x-9,y-14],[x+8,y-18],[x+18,y-6],[x+9,y+7]],'#63766a','#344b44');poly(c,[[x-9,y-14],[x+8,y-18],[x+13,y-8],[x-3,y-6]],'#879284');}

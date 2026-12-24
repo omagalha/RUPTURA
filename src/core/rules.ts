@@ -35,7 +35,7 @@ export function exitPortal(s:Save,defeated=false){
  if(!s.portal)return null;const p=s.portal;const {contract,count}=contractProgress(s);let reward=0,lost=0,levels=0;const carried:Bag={};
  for(const [id,n] of Object.entries(p.loot)){const kept=defeated?Math.floor(n/2):n;lost+=n-kept;if(kept){add(s.inventory,id,kept);carried[id]=kept;}}
  if(!defeated&&contract&&count>=contract.count){reward=contract.reward;s.attributes.cash+=reward;levels=gainXP(s,contract.xp);s.completed++;}
- if(defeated){s.day++;s.attributes.hp=Math.round(s.attributes.maxHp*.55);}s.attributes.stamina=100;s.contract=null;s.portal=null;moveZone(s,'market');
+ if(defeated){s.day++;renewRent(s);s.attributes.hp=Math.round(s.attributes.maxHp*.55);}s.attributes.stamina=100;s.contract=null;s.portal=null;moveZone(s,'market');
  s.lastResult=defeated?'Resgatado pela guilda. Você perdeu '+lost+' item(ns) e um dia.':reward?'Contrato concluído. A guilda pagou R$ '+reward+'.':'Você saiu vivo, mas o contrato não foi concluído.';
  return {reward,lost,carried,levels,defeated};
 }
@@ -47,9 +47,13 @@ export function buyPotion(s:Save){if(!spend(s,120))return false;add(s.inventory,
 export function usePotion(s:Save){if(!s.inventory.small_potion||s.attributes.hp>=s.attributes.maxHp)return false;add(s.inventory,'small_potion',-1);s.attributes.hp=Math.min(s.attributes.maxHp,s.attributes.hp+50);return true;}
 export function buySword(s:Save){if(s.weapon==='iron_sword'||!spend(s,520))return false;s.weapon='iron_sword';s.attributes.durability=100;return true;}
 export function rentBalance(s:Save){return Math.max(0,s.rent.amount-s.rent.paid);}
-export function payRent(s:Save){const balance=rentBalance(s);if(!balance||!spend(s,balance))return false;s.rent.paid=s.rent.amount;return true;}
+export function payRent(s:Save){const balance=rentBalance(s);if(!balance||!spend(s,balance))return false;s.rent.paid=s.rent.amount;s.rent.dueDay=s.day;return true;}
 export function graceDays(s:Save){return Math.max(0,s.rent.dueDay+3-s.day);}
-export function sleep(s:Save){if(s.zone!=='room')return false;s.day++;s.attributes.hp=s.attributes.maxHp;s.attributes.stamina=100;return true;}
+// Aluguel é semanal: quitou, o próximo vence 7 dias depois do vencimento atual.
+// Sem isso o ciclo do jogo acabava no primeiro pagamento.
+export function renewRent(s:Save){if(s.rent.paid>=s.rent.amount&&s.day>=s.rent.dueDay+7){s.rent={amount:260,dueDay:s.rent.dueDay+7,paid:0};return true;}return false;}
+export function nextRentDay(s:Save){return s.rent.dueDay+7;}
+export function sleep(s:Save){if(s.zone!=='room')return false;s.day++;renewRent(s);s.attributes.hp=s.attributes.maxHp;s.attributes.stamina=100;return true;}
 export function serialize(s:Save){return JSON.stringify(s);}
 const finite=(v:unknown)=>typeof v==='number'&&Number.isFinite(v);
 const integer=(v:unknown)=>finite(v)&&Number.isInteger(v);
