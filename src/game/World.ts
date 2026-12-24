@@ -40,10 +40,10 @@ export class World extends Phaser.Scene {
  for(const initial of MAPS.forest.enemies){const saved=p.enemies[initial.id];if(saved&&!p.kills.includes(initial.id))this.spawnMob(initial.id,initial.type,saved.x,saved.y,saved.hp,initial);}
  if(p.encounter&&!p.kills.includes('warrior')){const saved=p.enemies.warrior;if(saved)this.spawnMob('warrior','goblin_warrior',saved.x,saved.y,saved.hp,{x:345,y:260});}
  }
- for(const a of this.anchors){if(a.kind==='node')continue;const label=this.add.text(a.x,a.y+9,a.label,{fontFamily:'system-ui',fontSize:this.s.zone==='forest'?'12px':'15px',fontStyle:'bold',color:'#dcebf0',backgroundColor:'#162c40dd',padding:{x:6,y:3}}).setOrigin(.5,0).setDepth(a.y+3);label.setShadow(0,1,'#101923',2);}
+ for(const a of this.anchors){if(a.kind==='node')continue;const label=this.add.text(a.x,a.y+9,a.label,{fontFamily:'system-ui',fontSize:this.s.zone==='forest'?'12px':'14px',fontStyle:'900',color:'#ffffff',backgroundColor:'#14100ce6',padding:{x:7,y:4}}).setOrigin(.5,0).setDepth(a.y+3);label.setStroke('#14100c',3);}
  this.player=this.add.sprite(this.s.position.x,this.s.position.y,texture(this,'player-'+this.s.weapon+'-'+JSON.stringify(this.s.appearance),this.s.appearance,this.direction,'idle',0,'human',true,this.s.weapon)).setOrigin(.5,.91).setScale(.98).setDepth(this.s.position.y);
  this.mark=this.add.graphics().setDepth(9998);this.fx=this.add.graphics().setDepth(10000);
- this.arrowLabel=this.add.text(0,0,'',{fontFamily:'system-ui',fontSize:'11px',fontStyle:'bold',color:'#e6d9ff',stroke:'#1c1430',strokeThickness:3}).setOrigin(.5).setDepth(9999).setVisible(false);
+ this.arrowLabel=this.add.text(0,0,'',{fontFamily:'system-ui',fontSize:'11px',fontStyle:'bold',color:'#ffd23f',stroke:'#14100c',strokeThickness:4}).setOrigin(.5).setDepth(9999).setVisible(false);
  if(this.s.zone==='forest')for(let i=0;i<30;i++)this.motes.push({x:Math.random()*m.width,y:Math.random()*m.height,vx:(Math.random()-.5)*9,vy:-4-Math.random()*8,life:0,max:1,color:0xb79aff,size:1+Math.random()*1.8,grav:0});
  this.frameCamera();
  this.hooks.change();
@@ -61,14 +61,14 @@ export class World extends Phaser.Scene {
  this.tweens.add({targets:running,y:p.y+72,x:p.x+42,duration:650,ease:'Linear',onUpdate:()=>running.setTexture(texture(this,'noah',NOAH,'down','walk',Math.floor(this.time.now/95)%4)),onComplete:()=>running.destroy()});
  this.tweens.add({targets:threat,y:y-15,duration:570,onUpdate:()=>threat.setTexture(texture(this,'goblin_warrior',goblinLook,'down','walk',Math.floor(this.time.now/140)%4)),onComplete:()=>{threat.destroy();this.hooks.encounter();}});
  }
- private float(x:number,y:number,text:string,color='#fff4d2',size=15){const t=this.add.text(x,y,text,{fontFamily:'system-ui',fontSize:size+'px',fontStyle:'bold',color,stroke:'#142335',strokeThickness:3}).setOrigin(.5).setDepth(12000);this.tweens.add({targets:t,y:y-29,alpha:0,duration:830,ease:'Cubic.easeOut',onComplete:()=>t.destroy()});}
+ private float(x:number,y:number,text:string,color='#fff4d2',size=15){const t=this.add.text(x,y,text,{fontFamily:'system-ui',fontSize:size+'px',fontStyle:'bold',color,stroke:'#14100c',strokeThickness:4}).setOrigin(.5).setDepth(12000);this.tweens.add({targets:t,y:y-29,alpha:0,duration:830,ease:'Cubic.easeOut',onComplete:()=>t.destroy()});}
  private burst(x:number,y:number,color:number,n=10,speed=90,size=2.6){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=speed*(.35+Math.random()*.85);this.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-36,life:0,max:340+Math.random()*320,color,size:size*(.6+Math.random()*.8),grav:150});}}
  private constrain(p:Point){const m=MAPS[this.s.zone];p.x=Phaser.Math.Clamp(p.x,34,m.width-34);p.y=Phaser.Math.Clamp(p.y,this.s.zone==='forest'?70:155,m.height-24);
  // Furniture collision in safe hubs. Allow approaching from any side.
  if(this.s.zone==='room'){this.block(p,34,110,145,243);this.block(p,234,110,354,194);}if(this.s.zone==='guild'){this.block(p,117,113,323,199);this.block(p,326,114,415,221);}if(this.s.zone==='market'){this.block(p,62,171,327,240);}
  }
  private block(p:Point,x1:number,y1:number,x2:number,y2:number){if(p.x>x1&&p.x<x2&&p.y>y1&&p.y<y2){const dd=[p.x-x1,x2-p.x,p.y-y1,y2-p.y];const min=dd.indexOf(Math.min(...dd));if(min===0)p.x=x1;else if(min===1)p.x=x2;else if(min===2)p.y=y1;else p.y=y2;}}
- private hit(){const p=this.s.position;const step=this.combo;const targets=this.mobs.filter(m=>withinArc(p,m.pos,this.attackDir,94,1.11));if(!targets.length)return;
+ private hit(){const p=this.s.position;const step=this.combo;const targets=this.mobs.filter(m=>withinArc(p,m.pos,this.attackDir,104,1.11));if(!targets.length)return;
  const damage=Math.max(1,Math.round(weaponDamage(this.s)*comboMultiplier(step)));wear(this.s);let levels=0;let anyBlocked=false;
  for(const m of targets){const blocked=m.type==='goblin_warrior'&&withinArc(m.pos,p,dirVec[m.direction],100,1.2);anyBlocked=anyBlocked||blocked;const dealt=shieldDamage(damage,blocked);m.hp=Math.max(0,m.hp-dealt);m.hurt=this.sim+180;const v=toward(p,m.pos);const kb=m.type==='goblin_warrior'?(step>=2?12:6):comboKnockback(step);m.pos.x+=v.x*kb;m.pos.y+=v.y*kb;this.constrain(m.pos);if(m.type!=='goblin_warrior'){m.state='stun';m.until=this.sim+(step>=2?400:270);}
  this.burst(m.pos.x,m.pos.y-42,blocked?0x9fd0ff:step>=2?0xffd27a:0xffe9b8,step>=2?18:11,step>=2?150:105);
@@ -105,12 +105,12 @@ export class World extends Phaser.Scene {
  if(i.attack&&this.sim-this.attacked>340&&this.sim>=this.dodgeUntil){
  if(!forest||attackCost(this.s)){this.combo=this.sim-this.attackedAt<1000?(this.combo+1)%3:0;this.attacked=this.sim;this.attackedAt=this.sim;this.lastSpend=this.sim;sound.swing(this.combo);this.attackDir=moving?{x:i.x,y:i.y}:{...dirVec[this.direction]};
  // soft targeting only within the forward semicircle, not through enemies behind
- if(forest){const target=this.mobs.filter(m=>distance(m.pos,p)<96&&(!moving||withinArc(p,m.pos,this.attackDir,100,1.55))).sort((a,b)=>distance(p,a.pos)-distance(p,b.pos))[0];if(target)this.attackDir=toward(p,target.pos);}
+ if(forest){const target=this.mobs.filter(m=>distance(m.pos,p)<112&&(!moving||withinArc(p,m.pos,this.attackDir,100,1.55))).sort((a,b)=>distance(p,a.pos)-distance(p,b.pos))[0];if(target)this.attackDir=toward(p,target.pos);}
  this.direction=getDir(this.attackDir.x,this.attackDir.y);this.attackResolve=this.sim+90;this.lungeUntil=this.sim+130;this.hooks.change();}else this.warn(this.s.attributes.durability===0?'Espada quebrada. Volte ao mercado.':'Sem stamina. Recue um instante.');}
  if(this.attackResolve&&this.sim>=this.attackResolve){this.attackResolve=0;if(forest)this.hit();}
  if(this.paused)return;
  if(this.sim<this.dodgeUntil){p.x+=this.dodgeDir.x*340*dt;p.y+=this.dodgeDir.y*340*dt;this.particles.push({x:p.x,y:p.y-26,vx:-this.dodgeDir.x*26,vy:8,life:0,max:260,color:0x9fc6e8,size:9,grav:0});}
- else if(this.sim<this.lungeUntil){p.x+=this.attackDir.x*185*dt;p.y+=this.attackDir.y*185*dt;}
+ else if(this.sim<this.lungeUntil){p.x+=this.attackDir.x*215*dt;p.y+=this.attackDir.y*215*dt;}
  else if(moving){const speed=this.sim-this.attacked<240?70:156;p.x+=i.x*speed*dt;p.y+=i.y*speed*dt;}
  this.constrain(p);
  if(forest&&this.sim>=this.dodgeUntil){for(const m of this.mobs){const d=distance(p,m.pos),min=m.type==='goblin_warrior'?48:40;if(d<min){const v=d<.01?dirVec[this.direction]:toward(m.pos,p);p.x=m.pos.x+v.x*min;p.y=m.pos.y+v.y*min;}}this.constrain(p);}

@@ -3,6 +3,12 @@ Vertical slice de ação RPG 2D para celular, no universo de Thales Magalhães. 
 ## Jogar
 Crie um caçador. Interaja com Maya na guilda, escolha um contrato F, atravesse o portal, colete/combata, escolha como reagir a Noah, fuja do Guerreiro, venda o saque e pague o aluguel no quarto. O aluguel vence de novo a cada 7 dias. O progresso é gravado automaticamente neste navegador.
 
+## v0.3.0 — direção visual da série
+- Personagens redesenhados na gramática da série animada: contorno escuro grosso, cores chapadas, rosto redondo, olhos pequenos pretos, sobrancelhas expressivas, mochila com rolo, calça cargo e tênis. Noah de camiseta marrom, como na referência oficial nível 1; espada velha enferrujada apontada para baixo em repouso.
+- Cenários quentes e chapados: parede bege, piso de madeira, placas pretas com texto amarelo; selva verde profunda com trilha de terra e cristal roxo do portal.
+- Interface preto/branco/amarelo das legendas da série, com o roxo do portal como acento. O criador de caçador virou folha de modelo bege.
+- Alcance do golpe e mira assistida ampliados para o terceiro golpe do combo conectar mesmo após o empurrão do segundo.
+
 ## v0.2.0 — peso de combate
 - Combo de 3 golpes: o terceiro é o finalizador (1,5x de dano, mais empurrão, hitstop e partículas). Atacar dá um passo à frente, então o golpe conecta.
 - Som 100% sintetizado via WebAudio (golpe, dano, coleta, moeda, portal, level up) — nenhum arquivo de áudio. Botão de som no HUD e na mochila.
